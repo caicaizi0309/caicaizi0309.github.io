@@ -2,89 +2,88 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="閫愭璇绘噦鍩轰簬鎹熷け鍑芥暟涓庢縺娲诲嚱鏁扮殑鐗╃悊淇℃伅鏈哄櫒瀛︿範搴斿姏鈥撳簲鍙橀娴嬭鏂囥€?>
-  <title>璁烘枃 01锝滄妸鐗╃悊瑙勫緥鏀捐繘鏈哄櫒瀛︿範</title><link rel="stylesheet" href="styles.css">
+  <meta name="description" content="逐步读懂基于损失函数与激活函数的物理信息机器学习应力–应变预测论文。">
+  <title>论文 01｜把物理规律放进机器学习</title><link rel="stylesheet" href="styles.css">
 </head>
 <body class="article-page">
   <div class="read-progress" aria-hidden="true"><span></span></div>
-  <header class="site-header"><a class="brand" href="./"><span class="brand-mark">鉁?/span> 闆嚎璁烘枃瀹?/a><nav><a href="./">鏂囩珷搴?/a><a href="dtw-transfer.html">涓嬩竴绡?/a><a href="../">涓荤珯</a></nav></header>
+  <header class="site-header"><a class="brand" href="./"><span class="brand-mark">✦</span> 雪线论文室</a><nav><a href="./">文章库</a><a href="dtw-transfer.html">下一篇</a><a href="../">主站</a></nav></header>
   <main>
     <article>
       <header class="article-hero">
-        <div class="eyebrow">PAPER 01 路 PHYSICS-INFORMED MACHINE LEARNING</div>
-        <h1>鎶婄墿鐞嗚寰?br><em>鏀捐繘鏈哄櫒瀛︿範</em></h1>
-        <p class="lead">浣滆€呬笉鏄畝鍗曞湴闂€滃摢涓ā鍨嬮娴嬪緱鏈€鍑嗏€濓紝鑰屾槸鍦ㄨ拷闂細鎬庢牱璁╂ā鍨嬫棦瀛︿範鏁版嵁锛屽張涓嶅繕璁版潗鏂欐湰鏉ュ簲璇ラ伒瀹堢殑鐗╃悊瑙勫緥锛?/p>
-        <div class="paper-meta"><span>Chenglong Duan 路 Dazhong Wu</span><span>Advanced Engineering Informatics</span><span>鍦ㄧ嚎鍙戣〃锛?026</span></div>
-        <div class="focus-box"><strong>璇诲畬浣犲簲璇ヨ兘鍥炵瓟</strong><p>涓轰粈涔堣鎶婃洸绾垮垎鎴愬脊鎬у尯鍜屽鎬у尯锛熲€滅墿鐞嗗啓杩涙崯澶卞嚱鏁扳€濅笌鈥滅墿鐞嗗啓杩涙縺娲诲嚱鏁扳€濇湁浠€涔堟湰璐ㄥ尯鍒紵涓轰粈涔堝悗鑰呭湪鏈枃鏁版嵁涓婅〃鐜版渶濂斤紝鍗翠笉涓€瀹氭案杩滄渶濂斤紵</p></div>
+        <div class="eyebrow">PAPER 01 · PHYSICS-INFORMED MACHINE LEARNING</div>
+        <h1>把物理规律<br><em>放进机器学习</em></h1>
+        <p class="lead">作者不是简单地问“哪个模型预测得最准”，而是在追问：怎样让模型既学习数据，又不忘记材料本来应该遵守的物理规律？</p>
+        <div class="paper-meta"><span>Chenglong Duan · Dazhong Wu</span><span>Advanced Engineering Informatics</span><span>在线发表：2026</span></div>
+        <div class="focus-box"><strong>读完你应该能回答</strong><p>为什么要把曲线分成弹性区和塑性区？“物理写进损失函数”与“物理写进激活函数”有什么本质区别？为什么后者在本文数据上表现最好，却不一定永远最好？</p></div>
       </header>
 
       <div class="article-layout">
-        <aside class="toc"><strong>鏈〉璺嚎</strong><a href="#problem">鐮旂┒闂</a><a href="#curve">鍏堣鎳傛洸绾?/a><a href="#method">鏂规硶鍏ㄦ櫙</a><a href="#architectures">涓ょ鏋舵瀯</a><a href="#results">瀹為獙缁撴灉</a><a href="#judgment">濡備綍璇勪环</a><a href="#check">鐞嗚В妫€鏌?/a></aside>
+        <aside class="toc"><strong>本页路线</strong><a href="#problem">研究问题</a><a href="#curve">先读懂曲线</a><a href="#method">方法全景</a><a href="#architectures">两种架构</a><a href="#results">实验结果</a><a href="#judgment">如何评价</a><a href="#check">理解检查</a></aside>
         <div class="article-content">
           <section id="problem" class="lesson">
-            <span class="lesson-kicker">01 路 浣滆€呬负浠€涔堝仛杩欎欢浜?/span><h2>涓ゆ潯鏃ц矾锛屽悇鑷皯浜嗕竴鐐逛笢瑗?/h2>
+            <span class="lesson-kicker">01 · 作者为什么做这件事</span><h2>两条旧路，各自少了一点东西</h2>
             <div class="compare-grid">
-              <div><h3>鍙敤鐗╃悊妯″瀷</h3><p>闇€瑕侀鍏堥€夊畾鏈瀯鍏崇郴骞舵牎鍑嗗弬鏁帮紝鍙兘鎶婄湡瀹炴潗鏂欑殑澶嶆潅琛屼负杩囧害绠€鍖栵紝涔熼毦浠ヨ法鏉愭枡娉涘寲銆?/p></div>
-              <div><h3>鍙敤鏁版嵁妯″瀷</h3><p>鑳芥嫙鍚堝鏉傞潪绾挎€у叧绯伙紝浣嗛娴嬪彲鑳借繚鑳屽熀鏈墿鐞嗚涓猴紱鏁版嵁灏戞椂灏ゅ叾瀹规槗瀛﹀埌鈥滅湅浼煎噯纭€濈殑閿欒瑙勫緥銆?/p></div>
+              <div><h3>只用物理模型</h3><p>需要预先选定本构关系并校准参数，可能把真实材料的复杂行为过度简化，也难以跨材料泛化。</p></div>
+              <div><h3>只用数据模型</h3><p>能拟合复杂非线性关系，但预测可能违背基本物理行为；数据少时尤其容易学到“看似准确”的错误规律。</p></div>
             </div>
-            <p class="takeaway"><b>璁烘枃鐨勬牳蹇冩彁妗堬細</b>璁?LSTM 浠庡疄楠屾暟鎹涔狅紝鍚屾椂鎶婃潗鏂欏畾寰嬩綔涓虹害鏉熸垨杈撳嚭鏈哄埗宓屽叆妯″瀷銆?/p>
+            <p class="takeaway"><b>论文的核心提案：</b>让 LSTM 从实验数据学习，同时把材料定律作为约束或输出机制嵌入模型。</p>
           </section>
 
           <section id="curve" class="lesson">
-            <span class="lesson-kicker">02 路 蹇呰鍩虹</span><h2>鍏堟妸涓€鏉″簲鍔涒€撳簲鍙樻洸绾胯瀵?/h2>
+            <span class="lesson-kicker">02 · 必要基础</span><h2>先把一条应力–应变曲线读对</h2>
             <div class="curve-lab">
-              <svg viewBox="0 0 640 330" role="img" aria-label="搴斿姏搴斿彉鏇茬嚎绀烘剰鍥?>
+              <svg viewBox="0 0 640 330" role="img" aria-label="应力应变曲线示意图">
                 <defs><linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65c8df" stop-opacity=".28"/><stop offset="1" stop-color="#65c8df" stop-opacity="0"/></linearGradient></defs>
                 <line x1="70" y1="270" x2="590" y2="270" class="axis"/><line x1="70" y1="270" x2="70" y2="38" class="axis"/>
                 <path d="M70 270 C105 220 138 160 180 95 C210 70 238 73 270 91 C350 116 445 113 560 92 L560 270 Z" fill="url(#curveFill)"/>
                 <path d="M70 270 C105 220 138 160 180 95 C210 70 238 73 270 91 C350 116 445 113 560 92" class="curve-path"/>
                 <line x1="188" y1="270" x2="188" y2="88" class="yield-line"/><circle cx="188" cy="88" r="7" class="yield-dot"/>
-                <text x="120" y="240">寮规€у尯</text><text x="330" y="185">濉戞€у尯</text><text x="196" y="72">灞堟湇鐐?/text><text x="550" y="298">搴斿彉 蔚</text><text x="18" y="54">搴斿姏 蟽</text>
+                <text x="120" y="240">弹性区</text><text x="330" y="185">塑性区</text><text x="196" y="72">屈服点</text><text x="550" y="298">应变 ε</text><text x="18" y="54">应力 σ</text>
               </svg>
-              <div class="curve-notes"><button class="chip active" data-note="elastic">寮规€у尯</button><button class="chip" data-note="yield">灞堟湇鐐?/button><button class="chip" data-note="plastic">濉戞€у尯</button><p id="curve-note">鍗歌浇鍚庡ぇ浣撹兘鎭㈠鍘熺姸銆傚湪绾挎€ц繎浼间笅锛岃儭鍏嬪畾寰嬪啓浣?蟽 = E蔚锛屾枩鐜?E 灏辨槸寮规€фā閲忋€?/p></div>
+              <div class="curve-notes"><button class="chip active" data-note="elastic">弹性区</button><button class="chip" data-note="yield">屈服点</button><button class="chip" data-note="plastic">塑性区</button><p id="curve-note">卸载后大体能恢复原状。在线性近似下，胡克定律写作 σ = Eε，斜率 E 就是弹性模量。</p></div>
             </div>
-            <p>浣滆€呭厛棰勬祴灞堟湇鐐癸紝鍐嶆妸姣忔潯鏇茬嚎鍒囨垚涓ゆ銆傜悊鐢变笉鏄柟渚跨敾鍥撅紝鑰屾槸涓ゆ鑳屽悗鐨勭墿鐞嗘満鍒朵笉鍚岋細寮规€у尯鐢ㄨ儭鍏嬪畾寰嬶紱濉戞€у尯鍒欐牴鎹潗鏂欑被鍨嬶紝鑱氬悎鐗╀娇鐢?Voce 纭寲瀹氬緥锛岄噾灞炰娇鐢?Hollomon 瀹氬緥銆?/p>
+            <p>作者先预测屈服点，再把每条曲线切成两段。理由不是方便画图，而是两段背后的物理机制不同：弹性区用胡克定律；塑性区则根据材料类型，聚合物使用 Voce 硬化定律，金属使用 Hollomon 定律。</p>
           </section>
 
           <section id="method" class="lesson">
-            <span class="lesson-kicker">03 路 鏂规硶鍏ㄦ櫙</span><h2>鏁村鏂规硶鍙湁涓夋</h2>
+            <span class="lesson-kicker">03 · 方法全景</span><h2>整套方法只有三步</h2>
             <div class="method-flow">
-              <div><span>STEP 1</span><b>棰勬祴灞堟湇鐐?/b><p>鐢ㄥ伐鑹哄弬鏁拌緭鍏ュ箔澶氶」寮忓洖褰掞紝寰楀埌灞堟湇搴斿彉涓庡眻鏈嶅簲鍔涖€?/p></div>
-              <div><span>STEP 2</span><b>鍒囧垎鏇茬嚎</b><p>浠ラ娴嬬殑灞堟湇搴斿彉涓鸿竟鐣岋紝灏嗗悓涓€鏉℃洸绾垮垎鎴愬脊鎬ф涓庡鎬ф銆?/p></div>
-              <div><span>STEP 3</span><b>鍒嗗埆棰勬祴鍐嶆嫾鎺?/b><p>涓や釜 LSTM 鍒嗗埆澶勭悊涓ゆ锛屽苟宓屽叆鍚勮嚜閫傜敤鐨勭墿鐞嗗畾寰嬶紝鏈€鍚庡悎鎴愬畬鏁存洸绾裤€?/p></div>
+              <div><span>STEP 1</span><b>预测屈服点</b><p>用工艺参数输入岭多项式回归，得到屈服应变与屈服应力。</p></div>
+              <div><span>STEP 2</span><b>切分曲线</b><p>以预测的屈服应变为边界，将同一条曲线分成弹性段与塑性段。</p></div>
+              <div><span>STEP 3</span><b>分别预测再拼接</b><p>两个 LSTM 分别处理两段，并嵌入各自适用的物理定律，最后合成完整曲线。</p></div>
             </div>
-            <details><summary>涓轰粈涔堢敤 LSTM锛?/summary><p>妯″瀷瑕侀娴嬬殑鏄寜搴斿彉椤哄簭灞曞紑鐨勪竴涓插簲鍔涘€硷紝鑰屼笉鏄竴涓绔嬫暟鍊笺€侺STM 鎿呴暱鍒╃敤搴忓垪鍓嶅悗渚濊禆锛氬綋鍓嶅簲鍔涚姸鎬佷笌鏇茬嚎姝ゅ墠鎬庢牱婕斿寲鏈夊叧銆傝繖閲岀殑鈥滄椂闂存鈥濆彲鐞嗚В涓烘洸绾夸笂鐨勮繛缁簲鍙樹綅缃€?/p></details>
+            <details><summary>为什么用 LSTM？</summary><p>模型要预测的是按应变顺序展开的一串应力值，而不是一个孤立数值。LSTM 擅长利用序列前后依赖：当前应力状态与曲线此前怎样演化有关。这里的“时间步”可理解为曲线上的连续应变位置。</p></details>
           </section>
 
           <section id="architectures" class="lesson">
-            <span class="lesson-kicker">04 路 璁烘枃鐪熸瑕佹瘮杈冪殑涓滆タ</span><h2>杞害鏉熶笌纭粨鏋?/h2>
-            <div class="architecture-tabs" role="tablist"><button class="tab active" data-tab="loss">鎹熷け鍑芥暟寮?/button><button class="tab" data-tab="activation">婵€娲诲嚱鏁板紡</button></div>
-            <div class="tab-panel active" id="loss"><div class="formula">鎬绘崯澶?= 鏁版嵁璇樊 + 位<sub>physics</sub> 脳 鐗╃悊璇樊 + 杈呭姪璇樊</div><p>妯″瀷浠嶅彲浠ヨ嚜鐢辫緭鍑猴紝浣嗗鏋滅粨鏋滃亸绂荤墿鐞嗗畾寰嬶紝灏变細鍦ㄨ缁冧腑鍙楀埌鎯╃綒銆偽?sub>physics</sub> 鏄彲瀛︿範鏉冮噸锛岃礋璐ｅ崗璋冣€滆创杩戞暟鎹€濆拰鈥滈伒瀹堢墿鐞嗏€濄€?/p><p class="plain"><b>鐩磋锛?/b>鍍忚€佸笀缁欎綔鏂囪瘎鍒嗏€斺€斿彲浠ヨ嚜鐢卞啓锛屼絾鍋忕棰樻剰浼氭墸鍒嗐€傜害鏉熻緝鏌旇蒋锛屽洜姝ゅ綋鐪熷疄鏉愭枡鍋忕鐞嗘兂瀹氬緥鏃讹紝妯″瀷浠嶆湁璋冩暣绌洪棿銆?/p></div>
-            <div class="tab-panel" id="activation"><div class="formula">LSTM 闅愮姸鎬?鈫?鐗╃悊瀹氬緥褰㈠紡鐨勮緭鍑哄眰 鈫?搴斿姏棰勬祴</div><p>鐗╃悊瀹氬緥涓嶅彧鏄瘎鍒嗘爣鍑嗭紝鑰屾槸鐩存帴鍙備笌鐢熸垚鏈€缁堣緭鍑恒€傛ā鍨嬪鍒扮殑鍙傛暟瑕侀€氳繃棰勮鐨勭墿鐞嗗舰寮忔墠鑳藉彉鎴愬簲鍔涖€?/p><p class="plain"><b>鐩磋锛?/b>涓嶆槸鍐欏畬鍚庡啀鎵ｅ垎锛岃€屾槸鍙兘鍦ㄨ瀹氱殑鍙ュ紡閲屽啓銆傝緭鍑烘洿骞虫粦銆佹洿涓€鑷达紝浣嗚嫢瑙勫畾鏈韩涓嶉€傚悎鐪熷疄鏉愭枡锛岀伒娲绘€т細涓嬮檷銆?/p></div>
+            <span class="lesson-kicker">04 · 论文真正要比较的东西</span><h2>软约束与硬结构</h2>
+            <div class="architecture-tabs" role="tablist"><button class="tab active" data-tab="loss">损失函数式</button><button class="tab" data-tab="activation">激活函数式</button></div>
+            <div class="tab-panel active" id="loss"><div class="formula">总损失 = 数据误差 + λ<sub>physics</sub> × 物理误差 + 辅助误差</div><p>模型仍可以自由输出，但如果结果偏离物理定律，就会在训练中受到惩罚。λ<sub>physics</sub> 是可学习权重，负责协调“贴近数据”和“遵守物理”。</p><p class="plain"><b>直觉：</b>像老师给作文评分——可以自由写，但偏离题意会扣分。约束较柔软，因此当真实材料偏离理想定律时，模型仍有调整空间。</p></div>
+            <div class="tab-panel" id="activation"><div class="formula">LSTM 隐状态 → 物理定律形式的输出层 → 应力预测</div><p>物理定律不只是评分标准，而是直接参与生成最终输出。模型学到的参数要通过预设的物理形式才能变成应力。</p><p class="plain"><b>直觉：</b>不是写完后再扣分，而是只能在规定的句式里写。输出更平滑、更一致，但若规定本身不适合真实材料，灵活性会下降。</p></div>
           </section>
 
           <section id="results" class="lesson">
-            <span class="lesson-kicker">05 路 瀹為獙鍛婅瘔浜嗘垜浠粈涔?/span><h2>鑳滃嚭鐨勬槸婵€娲诲嚱鏁板紡鏋舵瀯</h2>
-            <div class="metric-row"><div><span>MAPE</span><strong>10.46%</strong><small>瓒婁綆瓒婂ソ</small></div><div><span>MAE</span><strong>26.07 MPa</strong><small>瓒婁綆瓒婂ソ</small></div><div><span>RMSE</span><strong>29.28 MPa</strong><small>瓒婁綆瓒婂ソ</small></div><div><span>R虏</span><strong>0.82</strong><small>瓒婇珮瓒婂ソ</small></div></div>
-            <p>瀹為獙瑕嗙洊 Nylon銆丆F-ABS銆丄lSi10Mg 涓?Ti6Al4V 鍥涚鏉愭枡銆備袱绉?PIML 閮戒紭浜庢湰鏂囨瘮杈冪殑绾暟鎹ā鍨嬪拰鐗╃悊鏈瀯鍩虹嚎锛涙縺娲诲嚱鏁板紡 PIML 鐨勬€讳綋琛ㄧ幇鏈€濂姐€?/p>
-            <blockquote>杩欏苟涓嶈瘉鏄庘€滅‖缂栫爜鐗╃悊姘歌繙鏇村ソ鈥濄€傚畠鍙鏄庯細鍦ㄦ湰鏂囨暟鎹ぇ浣撶鍚堥璁惧畾寰嬬殑鍓嶆彁涓嬶紝鏇村己鐨勭墿鐞嗙粨鏋勫甫鏉ヤ簡鏇村钩婊戙€佹洿鍑嗙‘鐨勯娴嬨€?/blockquote>
+            <span class="lesson-kicker">05 · 实验告诉了我们什么</span><h2>胜出的是激活函数式架构</h2>
+            <div class="metric-row"><div><span>MAPE</span><strong>10.46%</strong><small>越低越好</small></div><div><span>MAE</span><strong>26.07 MPa</strong><small>越低越好</small></div><div><span>RMSE</span><strong>29.28 MPa</strong><small>越低越好</small></div><div><span>R²</span><strong>0.82</strong><small>越高越好</small></div></div>
+            <p>实验覆盖 Nylon、CF-ABS、AlSi10Mg 与 Ti6Al4V 四种材料。两种 PIML 都优于本文比较的纯数据模型和物理本构基线；激活函数式 PIML 的总体表现最好。</p>
+            <blockquote>这并不证明“硬编码物理永远更好”。它只说明：在本文数据大体符合预设定律的前提下，更强的物理结构带来了更平滑、更准确的预测。</blockquote>
           </section>
 
           <section id="judgment" class="lesson">
-            <span class="lesson-kicker">06 路 甯︾潃鍒ゆ柇璇荤粨璁?/span><h2>浣滆€呰嚜宸辨寚鍑虹殑杈圭晫</h2>
-            <ul class="limits"><li><b>瀹氬緥浠嶇劧鐞嗘兂鍖栥€?/b>Nylon 鍙兘琛ㄧ幇鍑洪潪绾挎€у脊鎬с€侀粡寮规€ф垨榛忓鎬э紝鑳″厠瀹氬緥鍙槸鍒濇杩戜技銆?/li><li><b>杩樻病鏈夎瘉鏄庤法鏉愭枡娉涘寲銆?/b>姣忎釜妯″瀷閮藉湪鍚屼竴绉嶆潗鏂欑殑鏁版嵁鍐呴儴璁粌鍜屾祴璇曘€?/li><li><b>婵€娲诲嚱鏁板紡鏇翠緷璧栧厛楠屾纭€?/b>鑻ュ嚭鐜板簲鍙樿蒋鍖栫瓑鍋忕棰勮瀹氬緥鐨勮涓猴紝鎹熷け鍑芥暟寮忕殑杞害鏉熷彲鑳芥洿绋冲Ε銆?/li></ul>
-            <p class="takeaway"><b>涓€鍙ヨ瘽甯﹁蛋锛?/b>杩欑瘒璁烘枃鐨勪环鍊间笉鍙槸寰楀埌鏇翠綆璇樊锛岃€屾槸鎶娾€滅墿鐞嗙煡璇嗘斁鍦ㄥ摢閲屸€濆彉鎴愪簡鍙瘮杈冪殑寤烘ā閫夋嫨銆?/p>
+            <span class="lesson-kicker">06 · 带着判断读结论</span><h2>作者自己指出的边界</h2>
+            <ul class="limits"><li><b>定律仍然理想化。</b>Nylon 可能表现出非线性弹性、黏弹性或黏塑性，胡克定律只是初步近似。</li><li><b>还没有证明跨材料泛化。</b>每个模型都在同一种材料的数据内部训练和测试。</li><li><b>激活函数式更依赖先验正确。</b>若出现应变软化等偏离预设定律的行为，损失函数式的软约束可能更稳妥。</li></ul>
+            <p class="takeaway"><b>一句话带走：</b>这篇论文的价值不只是得到更低误差，而是把“物理知识放在哪里”变成了可比较的建模选择。</p>
           </section>
 
           <section id="check" class="lesson quiz" data-answer="b">
-            <span class="lesson-kicker">07 路 鐞嗚В妫€鏌?/span><h2>濡傛灉鐪熷疄鑱氬悎鐗╂槑鏄惧亸绂荤悊鎯虫湰鏋勫畾寰嬶紝浼樺厛鑰冭檻鍝鏋舵瀯锛?/h2>
-            <button data-choice="a">A. 婵€娲诲嚱鏁板紡锛屽洜涓虹害鏉熻秺寮鸿秺鍙潬</button><button data-choice="b">B. 鎹熷け鍑芥暟寮忥紝鍥犱负杞害鏉熶繚鐣欐洿澶氱伒娲绘€?/button><button data-choice="c">C. 涓よ€呭畬鍏ㄧ瓑浠?/button><p class="quiz-feedback" aria-live="polite"></p>
+            <span class="lesson-kicker">07 · 理解检查</span><h2>如果真实聚合物明显偏离理想本构定律，优先考虑哪种架构？</h2>
+            <button data-choice="a">A. 激活函数式，因为约束越强越可靠</button><button data-choice="b">B. 损失函数式，因为软约束保留更多灵活性</button><button data-choice="c">C. 两者完全等价</button><p class="quiz-feedback" aria-live="polite"></p>
           </section>
-          <nav class="next-paper"><span>涓嬩竴绡?/span><a href="dtw-transfer.html"><b>浠庤仛鍚堢墿鍚戦噾灞炶縼绉荤煡璇?/b><small>DTW 濡備綍甯縼绉诲涔犳寫閫夌湡姝ｅ悎閫傜殑婧愭暟鎹?/small></a></nav>
+          <nav class="next-paper"><span>下一篇</span><a href="dtw-transfer.html"><b>从聚合物向金属迁移知识</b><small>DTW 如何帮迁移学习挑选真正合适的源数据</small></a></nav>
         </div>
       </div>
     </article>
   </main>
-  <footer><a href="./">杩斿洖鏂囩珷搴?/a><span>鍐呭渚濇嵁鐢ㄦ埛鎻愪緵璁烘枃鏁寸悊</span></footer><script src="app.js"></script>
+  <footer><a href="./">返回文章库</a><span>内容依据用户提供论文整理</span></footer><script src="app.js"></script>
 </body></html>
-

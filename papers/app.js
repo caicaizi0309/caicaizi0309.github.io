@@ -9,9 +9,9 @@ if (progress) {
 }
 
 const curveNotes = {
-  elastic: '鍗歌浇鍚庡ぇ浣撹兘鎭㈠鍘熺姸銆傚湪绾挎€ц繎浼间笅锛岃儭鍏嬪畾寰嬪啓浣?蟽 = E蔚锛屾枩鐜?E 灏辨槸寮规€фā閲忋€?,
-  yield: '鏉愭枡寮€濮嬪彂鐢熶笉鍙€嗗鎬у彉褰㈢殑鍒嗙晫銆傝鏂囧厛棰勬祴杩欎釜鐐癸紝鍐嶅喅瀹氫袱濂楁ā鍨嬪悇鑷礋璐ｅ摢涓€娈点€?,
-  plastic: '鍗歌浇鍚庝粛浼氱暀涓嬫案涔呭彉褰€備綔鑰呮寜鏉愭枡绫诲瀷鍒嗗埆宓屽叆 Voce 鎴?Hollomon 纭寲瀹氬緥銆?
+  elastic: '卸载后大体能恢复原状。在线性近似下，胡克定律写作 σ = Eε，斜率 E 就是弹性模量。',
+  yield: '材料开始发生不可逆塑性变形的分界。论文先预测这个点，再决定两套模型各自负责哪一段。',
+  plastic: '卸载后仍会留下永久变形。作者按材料类型分别嵌入 Voce 或 Hollomon 硬化定律。'
 };
 document.querySelectorAll('[data-note]').forEach((button) => {
   button.addEventListener('click', () => {
@@ -35,8 +35,7 @@ document.querySelectorAll('.quiz').forEach((quiz) => {
       quiz.querySelectorAll('[data-choice]').forEach((item) => item.classList.remove('correct', 'wrong'));
       const correct = button.dataset.choice === quiz.dataset.answer;
       button.classList.add(correct ? 'correct' : 'wrong');
-      quiz.querySelector('.quiz-feedback').textContent = correct ? '姝ｇ‘銆備綘鎶撲綇浜嗕綔鑰呮柟娉曟垚绔嬬殑鏉′欢銆? : '鍐嶆兂涓€姝ワ細鍏抽敭涓嶅彧鏄暟鎹噺锛岃€屾槸绾︽潫鎴栨簮鐭ヨ瘑鏄惁涓庣洰鏍囪涓虹浉绗︺€?;
+      quiz.querySelector('.quiz-feedback').textContent = correct ? '正确。你抓住了作者方法成立的条件。' : '再想一步：关键不只是数据量，而是约束或源知识是否与目标行为相符。';
     });
   });
 });
-
