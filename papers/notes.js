@@ -1,7 +1,7 @@
 /* Editorial content: explanations paraphrase the supplied papers. Figure assets are cropped from their PDFs. */
 const figureSize={'piml-1':[950,515],'piml-2':[930,715],'piml-3':[935,750],'piml-4':[950,495],'piml-5':[950,815],'piml-7':[950,815],'piml-8':[950,295],'dtw-1':[950,630],'dtw-2':[810,405],'dtw-3':[950,448],'dtw-4':[950,450],'dtw-5':[950,395],'dtw-7':[950,400],'dtw-9':[950,375],'dtw-10':[950,300]};
 const fig=(paper,n,page,title,guide)=>`<figure><a href="figures/${paper}-${n}.webp" target="_blank" rel="noopener" aria-label="放大原文图 ${n}"><img src="figures/${paper}-${n}.webp" width="${figureSize[paper+'-'+n][0]}" height="${figureSize[paper+'-'+n][1]}" alt="${title}" loading="lazy"></a><figcaption><b>原文 Fig. ${n} · 第 ${page} 页</b> ${title}<span>点击图片查看大图</span></figcaption><div class="figure-guide">${guide}</div></figure>`;
-const eq=(s,note='')=>`<div class="equation">${s}</div>${note?`<p class="equation-note">${note}</p>`:''}`;
+const eq=(s,note='')=>`<div class="equation">${window.mathEquation?window.mathEquation(s):s}</div>${note?`<p class="equation-note">${note}</p>`:''}`;
 const table=(head,rows)=>`<div class="table-wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 window.NOTEBOOK=[{
  id:'piml',title:'物理信息机器学习：应力–应变预测',short:'物理信息机器学习',category:'材料力学 · PIML',
