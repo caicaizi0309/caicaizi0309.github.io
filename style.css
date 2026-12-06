@@ -57,6 +57,9 @@ header nav a{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:
 .contact-links{display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:start;align-items:baseline;gap:6px 18px;margin:0}
 .contact-links dt{color:#59685c;font-size:14px}
 .contact-links dd{margin:0;overflow-wrap:anywhere}
+.visitor-map{min-width:0;text-align:center}
+.visitor-map iframe,.visitor-map img,.visitor-map canvas{display:block;max-width:100%!important;margin-inline:auto}
+.visitor-map-note{margin:14px 0 0;color:#65716b;font-size:13px}
 @media(max-width:760px){.row{grid-template-columns:120px minmax(0,1fr);gap:20px}.row>h2{font-size:23px}.projects-grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.profile-aside{width:min(100%,280px)}}
 @media(max-width:500px){.row{grid-template-columns:minmax(0,1fr);gap:20px}}
 .hero>div>.intro:first-child{margin-top:0}
