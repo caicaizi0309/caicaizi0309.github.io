@@ -48,6 +48,8 @@
 .paper .venue{margin-top:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .journal-link{color:#285d50;text-decoration-thickness:1px;text-decoration-color:#9fb0a7}
 .journal-link:hover{text-decoration-color:currentColor}
+.paper-title-link,.institution-link{color:inherit;text-decoration-color:#9fb0a7;text-decoration-thickness:1px}
+.paper-title-link:hover,.institution-link:hover{color:#285d50;text-decoration-color:currentColor}
 .paper .journal-metrics{margin-top:5px;font-size:13px;color:#59665d}
 header,footer,nav{justify-content:flex-end}
 header nav{flex-wrap:wrap;gap:8px clamp(14px,3vw,30px)}
@@ -107,3 +109,12 @@ header nav::-webkit-scrollbar{display:none}
 .gallery-footer{justify-content:space-between}
 @media(max-width:500px){.row{align-items:start}.gallery-heading{padding-top:36px}.gallery-placeholder{aspect-ratio:4/3}.gallery-item{padding-bottom:32px}.hero h1{font-size:clamp(32px,9vw,44px)}}
 @media(max-width:420px){header{gap:8px;padding-inline:12px}header nav{gap:10px}header nav a{font-size:12px}#language{max-width:85px;padding-inline:5px}}
+/* Frosted navigation shared by every page. */
+header{background:rgba(250,249,245,.72);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);border-bottom:1px solid rgba(70,84,77,.18);box-shadow:0 8px 30px rgba(29,42,36,.08)}
+header nav a{color:#515c56}
+header nav a:hover,header nav a[aria-current="location"]{color:#1f302a}
+header nav a:focus-visible{outline-color:#285d50}
+.nav-bar{background:#263833}
+#language{background:rgba(255,255,255,.58);color:#263833;border-color:rgba(70,84,77,.3)}
+#language:focus-visible{outline-color:#285d50}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){header{background:rgba(250,249,245,.96)}}
