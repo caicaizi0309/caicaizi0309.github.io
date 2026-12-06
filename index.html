@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Xiaoyuan Zhang</title>
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=2">
-  <link rel="stylesheet" href="style.css?v=20261206-3">
+  <link rel="stylesheet" href="style.css?v=20261206-4">
 </head>
 <body id="top">
 <header>
@@ -115,43 +115,6 @@
   </div>
 </section>
 
-<section id="visitors" class="row visitors-section">
-  <h2 data-es="Visitantes">Visitors</h2>
-  <div class="visitor-map">
-    <script type="text/javascript" id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?d=xeeqChdDjZtQysJf36K7QbmrOVjdLSqU4k-anLrpHxY&amp;cl=ffffff&amp;w=a"></script>
-    <noscript><p>The visitor map requires JavaScript.</p></noscript>
-    <p class="visitor-map-note" data-es="Ubicaciones aproximadas proporcionadas por MapMyVisitors.">Approximate visitor locations provided by MapMyVisitors.</p>
-  </div>
-</section>
-
-<section id="message" class="row message-section">
-  <h2 data-es="Déjame un mensaje">Leave a message</h2>
-  <div class="message-content">
-    <p class="message-intro" data-es="Un mensaje privado, enviado directamente a mi correo.">A private note, delivered directly to my inbox.</p>
-    <form id="contact-form" class="message-form" action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="8ece373d-7267-4e65-bb74-1e5c421a176e">
-      <input type="hidden" name="subject" value="New message from Xiaoyuan Zhang's website">
-      <input type="hidden" name="from_name" value="Xiaoyuan Zhang · Personal Website">
-      <input type="checkbox" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off">
-      <label class="message-field">
-        <span data-es="Mensaje">Message</span>
-        <textarea name="message" rows="8" maxlength="4000" required placeholder="What is on your mind?" data-placeholder-es="¿En qué estás pensando?"></textarea>
-      </label>
-      <label class="message-field">
-        <span><span data-es="Tu nombre o correo electrónico">Your name or email</span> <small data-es="(opcional)">(optional)</small></span>
-        <input type="text" name="contact" maxlength="160" placeholder="You may remain anonymous" data-placeholder-es="Puedes permanecer en el anonimato">
-      </label>
-      <div class="h-captcha" data-captcha="true"></div>
-      <div class="message-actions">
-        <button type="submit" data-es="Enviar">Send</button>
-        <button type="reset" class="message-reset" data-es="Borrar">Clear</button>
-      </div>
-      <p id="message-result" class="message-result" role="status" aria-live="polite"></p>
-    </form>
-    <p class="message-privacy" data-es='Privacidad: procesado y enviado por <a href="https://web3forms.com/" target="_blank" rel="noopener">Web3Forms</a>.'>Privacy: processed and delivered by <a href="https://web3forms.com/" target="_blank" rel="noopener">Web3Forms</a>.</p>
-  </div>
-</section>
-
 </main><footer><a href="#top">Back to top ↑</a></footer></div>
 <div class="contact-band"><div class="wrap">
 <section id="contact" class="row">
@@ -161,9 +124,55 @@
     <dd><a href="mailto:xiaoyuan050309@gmail.com">xiaoyuan050309@gmail.com</a></dd>
     <dt>GitHub</dt>
     <dd><a href="https://github.com/caicaizi0309">@caicaizi0309 ↗</a></dd>
+    <dt data-es="Mensaje">Message</dt>
+    <dd><button class="contact-action" type="button" data-open-dialog="message-dialog" data-es="Déjame un mensaje">Leave a message</button></dd>
     <dt class="life-label">Personal</dt>
     <dd><a class="life-link" href="life.html">Beyond research →</a></dd>
   </dl>
+  <button class="visitor-dot" type="button" data-open-dialog="visitor-dialog" aria-label="Open visitor map" data-aria-es="Abrir el mapa de visitantes"><span aria-hidden="true"></span></button>
 
 </section>
-</div></div><script src="clock.js"></script><script src="motion.js"></script><script src="language.js?v=20261206-2"></script><script src="https://web3forms.com/client/script.js" async defer></script><script src="contact.js"></script></body></html>
+</div></div>
+
+<dialog id="message-dialog" class="site-dialog" aria-labelledby="message-title">
+  <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+  <div class="dialog-heading">
+    <h2 id="message-title" data-es="Déjame un mensaje">Leave a message</h2>
+    <p class="message-intro" data-es="Un mensaje privado, enviado directamente a mi correo.">A private note, delivered directly to my inbox.</p>
+  </div>
+  <form id="contact-form" class="message-form" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="8ece373d-7267-4e65-bb74-1e5c421a176e">
+    <input type="hidden" name="subject" value="New message from Xiaoyuan Zhang's website">
+    <input type="hidden" name="from_name" value="Xiaoyuan Zhang · Personal Website">
+    <input type="checkbox" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off">
+    <label class="message-field">
+      <span data-es="Mensaje">Message</span>
+      <textarea name="message" rows="7" maxlength="4000" required placeholder="What is on your mind?" data-placeholder-es="¿En qué estás pensando?"></textarea>
+    </label>
+    <label class="message-field">
+      <span><span data-es="Tu nombre o correo electrónico">Your name or email</span> <small data-es="(opcional)">(optional)</small></span>
+      <input type="text" name="contact" maxlength="160" placeholder="You may remain anonymous" data-placeholder-es="Puedes permanecer en el anonimato">
+    </label>
+    <div class="h-captcha" data-captcha="true"></div>
+    <div class="message-actions">
+      <button type="submit" data-es="Enviar">Send</button>
+      <button type="reset" class="message-reset" data-es="Borrar">Clear</button>
+    </div>
+    <p id="message-result" class="message-result" role="status" aria-live="polite"></p>
+  </form>
+  <p class="message-privacy" data-es='Privacidad: procesado y enviado por <a href="https://web3forms.com/" target="_blank" rel="noopener">Web3Forms</a>.'>Privacy: processed and delivered by <a href="https://web3forms.com/" target="_blank" rel="noopener">Web3Forms</a>.</p>
+</dialog>
+
+<dialog id="visitor-dialog" class="site-dialog visitor-dialog" aria-labelledby="visitor-title">
+  <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+  <div class="dialog-heading">
+    <h2 id="visitor-title" data-es="Visitantes">Visitors</h2>
+  </div>
+  <div class="visitor-map">
+    <script type="text/javascript" id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?d=xeeqChdDjZtQysJf36K7QbmrOVjdLSqU4k-anLrpHxY&amp;cl=ffffff&amp;w=a"></script>
+    <noscript><p>The visitor map requires JavaScript.</p></noscript>
+    <p class="visitor-map-note" data-es="Ubicaciones aproximadas proporcionadas por MapMyVisitors.">Approximate visitor locations provided by MapMyVisitors.</p>
+  </div>
+</dialog>
+
+<script src="clock.js"></script><script src="motion.js"></script><script src="language.js?v=20261206-3"></script><script src="https://web3forms.com/client/script.js" async defer></script><script src="contact.js?v=20261206-2"></script></body></html>

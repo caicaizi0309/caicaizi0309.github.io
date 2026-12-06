@@ -50,6 +50,9 @@
   const localizedPlaceholders = [...document.querySelectorAll("[data-placeholder-es]")].map(element => ({
     element, english: element.placeholder, spanish: element.dataset.placeholderEs
   }));
+  const localizedAria = [...document.querySelectorAll("[data-aria-es]")].map(element => ({
+    element, english: element.getAttribute("aria-label"), spanish: element.dataset.ariaEs
+  }));
   // Keep original paper titles accessible as tooltips for accurate citation.
   document.querySelectorAll(".paper h3").forEach(title => title.title = title.textContent);
   const selector = document.getElementById("language");
@@ -71,6 +74,9 @@
     });
     localizedPlaceholders.forEach(({element, english, spanish}) => {
       element.placeholder = language === "es" ? spanish : english;
+    });
+    localizedAria.forEach(({element, english, spanish}) => {
+      element.setAttribute("aria-label", language === "es" ? spanish : english);
     });
     document.querySelector("header nav").setAttribute("aria-label", language === "es" ? "Navegación principal" : "Main navigation");
     const portrait = document.querySelector(".portrait img");

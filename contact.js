@@ -1,4 +1,16 @@
 (() => {
+  document.querySelectorAll("[data-open-dialog]").forEach(trigger => {
+    trigger.addEventListener("click", () => document.getElementById(trigger.dataset.openDialog)?.showModal());
+  });
+  document.querySelectorAll(".site-dialog").forEach(dialog => {
+    dialog.querySelector("[data-close-dialog]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+      const bounds = dialog.getBoundingClientRect();
+      const outside = event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
+      if (outside) dialog.close();
+    });
+  });
+
   const form = document.getElementById("contact-form");
   const result = document.getElementById("message-result");
   if (!form || !result) return;
