@@ -60,6 +60,26 @@ header nav a{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:
 .visitor-map{min-width:0;text-align:center}
 .visitor-map iframe,.visitor-map img,.visitor-map canvas{display:block;max-width:100%!important;margin-inline:auto}
 .visitor-map-note{margin:14px 0 0;color:#65716b;font-size:13px}
+.message-intro{margin:0 0 28px;color:#65716b}
+.message-form{display:grid;gap:22px}
+.message-field{display:grid;gap:8px;color:#3f4f48;font-size:14px}
+.message-field textarea,.message-field input{width:100%;font:inherit;color:#263833;background:rgba(255,255,255,.54);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(45,60,53,.28);box-shadow:0 12px 30px rgba(29,42,36,.08);padding:16px 18px}
+.message-field textarea{min-height:210px;resize:vertical;border-radius:16px;line-height:1.75}
+.message-field input{border-radius:12px}
+.message-field textarea:focus,.message-field input:focus{outline:2px solid #285d50;outline-offset:2px;background:rgba(255,255,255,.76)}
+.message-field ::placeholder{color:#7d8882}
+.form-honeypot{position:absolute!important;left:-9999px!important;opacity:0!important}
+.message-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.message-actions button{border:1px solid #263833;border-radius:12px;padding:10px 20px;font:inherit;cursor:pointer}
+.message-actions button[type=submit]{background:#263833;color:white}
+.message-actions button[type=submit]:hover{background:#355247}
+.message-actions button:disabled{opacity:.55;cursor:wait}
+.message-reset{background:transparent;color:#59665d;border-color:transparent!important}
+.message-result{min-height:1.7em;margin:0;color:#285d50;font-size:14px}
+.message-result.is-error{color:#8b3c32}
+.message-privacy{margin:18px 0 0;color:#718078;font-size:12px}
+.message-privacy a{color:inherit}
+@media(max-width:500px){.message-field textarea{min-height:180px}.message-actions button{flex:1}}
 @media(max-width:760px){.row{grid-template-columns:120px minmax(0,1fr);gap:20px}.row>h2{font-size:23px}.projects-grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.profile-aside{width:min(100%,280px)}}
 @media(max-width:500px){.row{grid-template-columns:minmax(0,1fr);gap:20px}}
 .hero>div>.intro:first-child{margin-top:0}
