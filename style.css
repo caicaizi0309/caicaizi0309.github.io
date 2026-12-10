@@ -162,6 +162,14 @@ header nav a:focus-visible{outline-color:#285d50}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){header{background:rgba(250,249,245,.96)}}
 
 /* A lighter glass treatment: transparency without adding decorative gradients. */
+html{scrollbar-gutter:stable}
+html.dialog-open{overflow:hidden}
+.site-dialog{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(38,56,51,.3) transparent}
+.site-dialog:focus-visible,.dialog-close:focus-visible{outline:2px solid #285d50;outline-offset:3px}
+.visitor-dot{min-width:44px;min-height:44px;display:grid;place-items:center}
+.message-field textarea,.message-field input{font-size:16px;transition:background 180ms ease,border-color 180ms ease}
+@media(max-width:500px){.site-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:24px 16px;border-radius:16px}.dialog-heading{padding-right:38px}.dialog-close{top:14px;right:12px}.message-form{gap:18px}.message-field textarea{min-height:150px}.h-captcha{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){.message-field textarea,.message-field input{transition:none}}
 body{background:#f6f7f3}
 .row{border-top-color:rgba(82,98,88,.22)}
 header{background:rgba(246,247,243,.58);-webkit-backdrop-filter:blur(24px) saturate(125%);backdrop-filter:blur(24px) saturate(125%);border-bottom-color:rgba(70,84,77,.13);box-shadow:0 10px 34px rgba(29,42,36,.055)}

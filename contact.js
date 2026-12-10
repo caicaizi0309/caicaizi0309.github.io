@@ -1,8 +1,18 @@
 (() => {
   document.querySelectorAll("[data-open-dialog]").forEach(trigger => {
-    trigger.addEventListener("click", () => document.getElementById(trigger.dataset.openDialog)?.showModal());
+    trigger.addEventListener("click", () => {
+      const dialog = document.getElementById(trigger.dataset.openDialog);
+      if (!dialog || dialog.open) return;
+      dialog.showModal();
+      document.documentElement.classList.add("dialog-open");
+      // Notify embedded maps after their container becomes visible.
+      requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+    });
   });
   document.querySelectorAll(".site-dialog").forEach(dialog => {
+    dialog.addEventListener("close", () => {
+      if (!document.querySelector(".site-dialog[open]")) document.documentElement.classList.remove("dialog-open");
+    });
     dialog.querySelector("[data-close-dialog]")?.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", event => {
       const bounds = dialog.getBoundingClientRect();
@@ -16,6 +26,11 @@
   if (!form || !result) return;
 
   const submit = form.querySelector('button[type="submit"]');
+  form.addEventListener("reset", () => {
+    result.textContent = "";
+    result.classList.remove("is-error");
+    if (window.hcaptcha) window.hcaptcha.reset();
+  });
   const copy = {
     en: {
       sending: "Sending…",
@@ -49,7 +64,6 @@
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.message || "Submission failed");
       form.reset();
-      if (window.hcaptcha) window.hcaptcha.reset();
       result.textContent = copy[language].success;
     } catch (error) {
       result.classList.add("is-error");
