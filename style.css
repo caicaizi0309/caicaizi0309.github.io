@@ -189,3 +189,8 @@ header{background:rgba(246,247,243,.58);-webkit-backdrop-filter:blur(24px) satur
 .dialog-close{background:rgba(255,255,255,.34);border:1px solid rgba(38,56,51,.1)}
 .dialog-close:hover{background:rgba(255,255,255,.58)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){header{background:rgba(246,247,243,.96)}.site-dialog{background:rgba(248,249,246,.98)}.contact-band{background:#171c1a}}
+
+
+/* A deliberately quiet entrance to the personal handwritten archive. */
+.journal-entry-link{position:fixed;left:14px;bottom:12px;z-index:4;color:currentColor;text-decoration:none;font-size:10px;opacity:.08;transition:opacity .2s ease}
+.journal-entry-link:hover,.journal-entry-link:focus-visible{opacity:.55}
