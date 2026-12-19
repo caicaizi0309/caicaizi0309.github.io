@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Topology-optimized auxetic structure · Xiaoyuan Zhang</title>
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=2">
-<link rel="stylesheet" href="style.css?v=20261206-5"><link rel="stylesheet" href="project.css?v=20261125-1">
+<link rel="stylesheet" href="style.css?v=20261220-2"><link rel="stylesheet" href="project.css?v=20261220-1">
 </head>
 <body id="top" class="case-page case-auxetic">
 <header><nav aria-label="Main navigation"><a href="index.html#projects">Projects</a></nav></header>
@@ -12,8 +12,8 @@
 <section class="case-head">
 <div class="case-kicker">COMPUTATIONAL DESIGN · MATERIAL BEHAVIOUR</div>
 <h1>Topology-optimized auxetic structure</h1>
-<p>How can a negative-Poisson-ratio structure retain its unusual deformation while becoming stiff enough to be useful? I explored the design parameters computationally, printed a candidate, and tested it in compression.</p>
-<p class="case-meta">Individual project · Xiaoyuan Zhang</p>
+<p>This project asks how an auxetic structure can retain a negative Poisson’s ratio while gaining useful stiffness. I compared topology-optimization parameters, selected a printable candidate, and tested the printed structure in compression.</p>
+<p class="case-meta">Individual project · Computational study, fabrication, and compression test</p>
 <div class="case-stats">
 <div><strong>3</strong><span>optimization parameters explored</span></div>
 <div><strong>219 MPa</strong><span>measured modulus reported</span></div>
@@ -22,16 +22,16 @@
 <figure class="case-hero-media"><img src="images/auxetic/final-structure.jpg" width="1280" height="1222" alt="Printed topology-optimized auxetic structure"><figcaption>The printed candidate used for physical validation.</figcaption></figure>
 </section>
 <section class="case-section">
-<h2><span class="case-number">01</span><span class="case-title">Define the trade-off</span></h2>
-<p>Auxetic structures expand laterally when stretched and contract laterally when compressed. Their geometry can provide energy absorption and controllable compliance, but low stiffness can limit practical use. The design task was therefore not simply “make it auxetic,” but <strong>improve equivalent stiffness without losing the negative Poisson’s ratio</strong>.</p>
+<h2><span class="case-number">01</span><span class="case-title">Frame the design question</span></h2>
+<p>Auxetic structures contract laterally under compression and expand laterally under tension. Their geometry can offer controllable compliance, but low stiffness limits many applications. The objective was therefore to <strong>increase equivalent stiffness while preserving the negative Poisson’s ratio</strong>.</p>
 <div class="case-image-pair">
 <figure class="case-figure"><img src="images/auxetic/topology-1.png" width="350" height="263" alt="First topology optimization result"><figcaption>One candidate topology from the parameter study.</figcaption></figure>
 <figure class="case-figure"><img src="images/auxetic/topology-2.png" width="350" height="263" alt="Second topology optimization result"><figcaption>A different parameter combination produces a visibly different load path.</figcaption></figure>
 </div>
 </section>
 <section class="case-section case-section--tint">
-<h2><span class="case-number">02</span><span class="case-title">Explore the design space</span></h2>
-<p>I varied three parameters and compared the resulting topology, normalized equivalent modulus, and Poisson’s ratio. Visual crispness alone was not treated as the objective: connectivity, printability, and structural continuity also mattered.</p>
+<h2><span class="case-number">02</span><span class="case-title">Compare parameter effects</span></h2>
+<p>I varied three optimization parameters and compared topology, normalized equivalent modulus, and Poisson’s ratio. Candidate selection also considered connectivity, minimum feature size, and whether the geometry could be printed as one continuous structure.</p>
 <ol class="case-flow">
 <li><b>Penalization</b><span>Pushes densities toward solid or void, but excessive values can create brittle paths.</span></li>
 <li><b>Filter radius</b><span>Controls feature size; larger values favor thicker, more continuous members.</span></li>
@@ -40,22 +40,22 @@
 <p class="case-note">The parameter sweep was relatively coarse. The presentation identifies denser sampling as a necessary next step rather than claiming a global optimum.</p>
 </section>
 <section class="case-section">
-<h2><span class="case-number">03</span><span class="case-title">Print and compress</span></h2>
+<h2><span class="case-number">03</span><span class="case-title">Test one candidate</span></h2>
 <div class="case-grid">
 <figure class="case-figure"><img loading="lazy" src="images/auxetic/compression-setup.png" width="1605" height="821" alt="Printed auxetic specimen under compression"><figcaption>Compression setup used to observe deformation and estimate stiffness.</figcaption></figure>
-<div><p>The selected geometry was fabricated and compressed. Longitudinal and transverse dimensions were measured before and after loading, while the load-displacement curve was used to estimate the modulus.</p><p class="case-note">The printed part had been stored before testing and may have absorbed moisture, so the measured properties should not be treated as a clean validation of the numerical material model.</p></div>
+<div><p>I printed the selected geometry and recorded its longitudinal and transverse deformation under compression. The load-displacement curve provided an experimental modulus, while dimensional change provided the Poisson’s ratio.</p><p class="case-note">Because the specimen had been stored before testing and may have absorbed moisture, the experiment checks structural behaviour rather than cleanly validating the numerical material model.</p></div>
 </div>
 </section>
 <section class="case-section case-section--result">
-<h2><span class="case-number">04</span><span class="case-title">Read the result carefully</span></h2>
+<h2><span class="case-number">04</span><span class="case-title">Interpret the test</span></h2>
 <div class="case-grid case-grid--result">
 <figure class="case-figure"><img loading="lazy" src="images/auxetic/compression-curve.jpg" width="1370" height="957" alt="Load displacement curve from compression test"><figcaption>Load-displacement data used for the reported modulus.</figcaption></figure>
 <figure class="case-figure case-figure--crop"><img loading="lazy" src="images/auxetic/specimen.png" width="435" height="442" alt="Auxetic specimen with measured dimensions"><figcaption>Measurement points on the printed specimen.</figcaption></figure>
 </div>
-<p>The presentation reports a modulus of 219 MPa and a Poisson’s ratio of -0.667. These values support the intended auxetic response in this test, but the manual choice of the linear range, measurement-point placement, and material condition all affect the numbers.</p>
+<p>The test produced a reported modulus of 219 MPa and a Poisson’s ratio of -0.667. The negative value is consistent with the intended auxetic response. The exact values remain sensitive to the chosen linear fitting range, measurement points, and specimen condition.</p>
 </section>
 <section class="case-section case-section--reflection">
-<h2><span class="case-number">05</span><span class="case-title">What I would change</span></h2>
+<h2><span class="case-number">05</span><span class="case-title">Next iteration</span></h2>
 <ul class="case-list">
 <li>Use a denser parameter sweep around promising regions.</li>
 <li>Define the modulus fitting interval before testing rather than selecting it afterward.</li>

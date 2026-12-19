@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ByMySide · Xiaoyuan Zhang</title>
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=2">
-<link rel="stylesheet" href="style.css?v=20261206-5"><link rel="stylesheet" href="project.css?v=20261125-1">
+<link rel="stylesheet" href="style.css?v=20261220-2"><link rel="stylesheet" href="project.css?v=20261220-1">
 </head>
 <body id="top" class="case-page case-street">
 <header><nav aria-label="Main navigation"><a href="index.html#projects">Projects</a></nav></header>
@@ -12,8 +12,8 @@
 <section class="case-head">
 <div class="case-kicker">ASSISTIVE ROBOTICS · CONTROL · HUMAN FACTORS</div>
 <h1>ByMySide</h1>
-<p>A crosswalk-deployed robot that provides a continuous physical guide, detects the crossing environment, and communicates through handle force, vibration, audio, and lighting.</p>
-<p class="case-meta">Team project · Yanxing Huo, Runze Liu, Xiaoyuan Zhang, Zimu Zhang & Haoyi Wang<br>My focus: finite-element analysis of the handle.</p>
+<p>A crosswalk robot that combines physical guidance, environmental perception, and multimodal feedback. The project examines how a user can locate, follow, and understand the robot throughout a crossing.</p>
+<p class="case-meta">Team project · Yanxing Huo, Runze Liu, Xiaoyuan Zhang, Zimu Zhang & Haoyi Wang<br>My work: finite-element analysis of the guiding handle.</p>
 <div class="case-stats">
 <div><strong>200+</strong><span>annotated crosswalk images</span></div>
 <div><strong>2</strong><span>handle load cases simulated</span></div>
@@ -32,14 +32,14 @@
 <p class="case-video-fallback">Video hosted by Bilibili. <a href="https://www.bilibili.com/video/BV1cMJW69EiP" target="_blank" rel="noopener">Watch on Bilibili</a>.</p>
 </section>
 <section class="case-section">
-<h2><span class="case-number">01</span><span class="case-title">Provide a continuous guide</span></h2>
+<h2><span class="case-number">01</span><span class="case-title">Define the service</span></h2>
 <div class="case-grid">
-<div><p>The concept addresses a specific gap at crosswalks: <strong>information alone does not provide continuous spatial guidance</strong>. The robot approaches the service position, helps the user locate and grasp the handle, monitors the traffic signal, guides the crossing, and then returns.</p><p class="case-note">The intended users are independent visually impaired pedestrians, including people who use a white cane. The product is a prototype, not a certified mobility aid.</p></div>
+<div><p>Audio and traffic information do not by themselves provide a continuous direction of travel. The proposed service therefore covers the full sequence: locating the robot, grasping the handle, waiting for a safe signal, crossing, and releasing the robot at the destination.</p><p class="case-note">The intended users are independent visually impaired pedestrians, including white-cane users. This is a prototype rather than a certified mobility aid.</p></div>
 <figure class="case-figure case-figure--crop"><img src="images/street-robot/working-scenario.jpg" width="1792" height="1305" alt="Street-crossing robot waiting beside a crosswalk"><figcaption>Prototype positioned in the intended crosswalk scenario.</figcaption></figure>
 </div>
 </section>
 <section class="case-section case-section--tint">
-<h2><span class="case-number">02</span><span class="case-title">Build a layered control system</span></h2>
+<h2><span class="case-number">02</span><span class="case-title">Connect perception and control</span></h2>
 <ol class="case-flow">
 <li><b>Perceive</b><span>Camera and LiDAR detect crosswalks, signals, and obstacles.</span></li>
 <li><b>Decide</b><span>Service state and safety logic select the next action.</span></li>
@@ -52,16 +52,16 @@
 </div>
 </section>
 <section class="case-section">
-<h2><span class="case-number">03</span><span class="case-title">See the crossing and nearby obstacles</span></h2>
+<h2><span class="case-number">03</span><span class="case-title">Estimate the path and obstacles</span></h2>
 <div class="case-grid">
 <figure class="case-figure"><img loading="lazy" src="images/street-robot/vision-mask.png" width="764" height="419" alt="Segmented crosswalk mask"><figcaption>Crosswalk segmentation used to estimate a guiding centerline.</figcaption></figure>
-<div><p>The path pipeline uses a segmentation model trained on more than 200 images, extracts the left and right crossing boundaries, fits a centerline, and controls yaw and lateral offset. LiDAR points are segmented by arc length, associated across frames, and filtered before estimating obstacle motion.</p><p class="case-note">The presentation describes the processing pipeline and demonstrations; it does not report a benchmark accuracy for the complete perception system.</p></div>
+<div><p>A segmentation model trained on more than 200 images extracts both crosswalk boundaries and fits a guiding centerline. LiDAR points are grouped by arc length, associated across frames, and filtered before obstacle motion is estimated.</p><p class="case-note">The project demonstrates the pipeline but does not report benchmark accuracy for the complete perception system.</p></div>
 </div>
 <figure class="case-figure"><img loading="lazy" src="images/street-robot/lidar-pipeline.png" width="798" height="555" alt="LiDAR data processing pipeline"><figcaption>LiDAR parsing, object extraction, tracking, and safe-navigation stages.</figcaption></figure>
 </section>
 <section class="case-section case-section--result">
-<h2><span class="case-number">04</span><span class="case-title">Check the handle under load</span></h2>
-<p>My contribution focused on the only continuous physical connection between user and robot. I modeled two cases in Abaqus using the presentation’s engineering-resin properties and constraints at the screw connections.</p>
+<h2><span class="case-number">04</span><span class="case-title">Validate the handle</span></h2>
+<p>The handle is the continuous physical connection between user and robot. I modelled two load cases in Abaqus using the specified engineering-resin properties and screw-connection constraints.</p>
 <div class="case-image-pair">
 <figure class="case-figure"><img loading="lazy" src="images/street-robot/dynamic-result.png" width="1699" height="806" alt="Dynamic stress simulation of the robot handle"><figcaption>Dynamic case: a 300 N downward load representing a stumble. Reported maximum stress: 21 MPa.</figcaption></figure>
 <figure class="case-figure"><img loading="lazy" src="images/street-robot/static-result.png" width="1283" height="932" alt="Static deformation simulation of the robot handle"><figcaption>Static case: a 50 N backward pull. Reported maximum stress: 13 MPa; maximum deformation: 0.578 mm.</figcaption></figure>
@@ -69,16 +69,16 @@
 <p class="case-note">Using a tensile strength of about 60 MPa, the presentation estimates a dynamic safety factor of approximately 2.86. This is a simulation result under stated assumptions, not a certification test.</p>
 </section>
 <section class="case-section">
-<h2><span class="case-number">05</span><span class="case-title">Make state perceptible</span></h2>
+<h2><span class="case-number">05</span><span class="case-title">Communicate system state</span></h2>
 <div class="case-grid">
 <figure class="case-figure"><img loading="lazy" src="images/street-robot/handle-use.jpg" width="1229" height="1639" alt="User holding the robot handle while walking"><figcaption>The handle was sized around a near-horizontal forearm posture and comfortable grip.</figcaption></figure>
-<div><p>Service stages are communicated redundantly: positioning audio helps locate the robot, a sustained grasp confirms readiness, vibration and sound mark service start, handle force supports speed adjustment, and external lights communicate intent to nearby pedestrians.</p><p>Lighting follows familiar traffic associations and changes before movement so the robot’s actions are more predictable in public space.</p></div>
+<div><p>Different channels serve different audiences. Audio helps the user locate the robot; grasp detection confirms readiness; vibration and sound mark movement; handle force adjusts speed; external lights communicate intent to nearby pedestrians.</p><p>The lights change before motion begins, making the robot’s next action easier to anticipate in public space.</p></div>
 </div>
 </section>
 <section class="case-section case-section--reflection">
-<h2><span class="case-number">06</span><span class="case-title">Learn from a real user</span></h2>
+<h2><span class="case-number">06</span><span class="case-title">Test the interaction</span></h2>
 <div class="case-grid">
-<div><p>Feedback from a visually impaired participant was positive about acceleration, travel speed, handle comfort, white-cane clearance, and cognitive load. The same session exposed unresolved issues: clearer prompts to grasp the handle, a better way to locate the robot, and more understandable stopping and restarting at the waiting area.</p><p class="case-note">The team subsequently added a waiting-area voice alert and changed the robot’s guiding sound. A single feedback session is formative evidence, not a general usability conclusion.</p></div>
+<div><p>A visually impaired participant evaluated acceleration, travel speed, handle comfort, white-cane clearance, and cognitive load. The session also exposed three problems: locating the robot, understanding when to grasp the handle, and interpreting stops and restarts at the waiting area.</p><p class="case-note">The team then added a waiting-area voice alert and revised the guiding sound. One session provides formative feedback rather than a general usability conclusion.</p></div>
 <figure class="case-figure"><img loading="lazy" src="images/street-robot/user-test.jpg" width="922" height="1229" alt="Visually impaired participant testing the street-crossing robot"><figcaption>User testing in a simulated crossing environment.</figcaption></figure>
 </div>
 </section>

@@ -6,7 +6,7 @@
     ['header nav a[href="#projects"], #projects>h2', 'Proyectos'],
     ['header nav a[href="#contact"], #contact>h2', 'Contacto'],
     ['.portrait>span', 'Retrato'],
-    ['.intro:first-of-type', 'Soy estudiante de grado en <strong>Diseño Industrial</strong> en la <a class="institution-link" href="https://www.sustech.edu.cn/en/" target="_blank" rel="noopener">Southern University of Science and Technology (SUSTech)</a>, en la Escuela de Automatización y Fabricación Inteligente (anteriormente SDIM).'],
+    ['.intro:first-of-type', 'Soy estudiante de grado en <strong>Diseño Industrial</strong> en la <a class="institution-link" href="https://www.sustech.edu.cn/en/" target="_blank" rel="noopener">Southern University of Science and Technology (SUSTech)</a>, en la Escuela de Automatización y Fabricación Inteligente.'],
     ['.intro:nth-of-type(2)', 'Tengo experiencia en diseño de productos, diseño computacional y sistemas electrónicos con STM32 y Arduino. Disfruto de la <strong>impresión 3D y la construcción de prototipos</strong>, dando forma física a las ideas con mis habilidades de <strong>modelado y simulación</strong>.'],
     ['.bio-heading', 'Intereses de investigación'],
     ['.research-copy', 'Estoy explorando la <strong>fabricación computacional y la computación física</strong>, con especial interés en la <strong>impresión 3D</strong>: cómo combinar herramientas computacionales, materiales y electrónica para crear objetos interactivos. También me interesa cómo la simulación puede orientar su diseño y fabricación.'],

@@ -4,18 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-es="Localización táctil con eFlesh · Xiaoyuan Zhang">Touch localization with eFlesh · Xiaoyuan Zhang</title>
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=2">
-<link rel="stylesheet" href="style.css?v=20261206-5"><link rel="stylesheet" href="project.css?v=20261125-1">
+<link rel="stylesheet" href="style.css?v=20261220-2"><link rel="stylesheet" href="project.css?v=20261220-1">
 </head>
 <body id="top" class="case-page">
 <header>
-<nav aria-label="Main navigation"><a href="index.html#projects">← Projects</a></nav>
+<nav aria-label="Main navigation"><a href="index.html#projects">Projects</a></nav>
 </header>
 <main class="wrap">
 <section class="case-head">
 <div class="case-kicker" data-es="SENSORES TÁCTILES · REPRODUCCIÓN Y PROTOTIPADO">TACTILE SENSING · REPRODUCTION & PROTOTYPING</div>
 <h1 data-es="Localizar el contacto a partir de campos magnéticos">Locating touch through magnetic fields</h1>
-<p data-es="¿Podemos estimar dónde y cuánto se presiona una estructura blanda a partir de sus señales magnéticas? Construimos un sistema de adquisición y aprendizaje basado en eFlesh para explorar esta pregunta.">Can magnetic signals tell us where a soft structure is pressed, and how deeply? We built an acquisition and learning pipeline based on eFlesh to explore this question.</p>
-<p class="case-meta" data-es="Proyecto de equipo · Yanxing Huo y Xiaoyuan Zhang">Team project · Yanxing Huo & Xiaoyuan Zhang</p>
+<p data-es="Reproducimos un sensor táctil magnético basado en eFlesh y construimos el flujo completo desde la indentación controlada hasta la predicción de posición y profundidad.">We reproduced an eFlesh-based magnetic touch sensor and built the full pipeline from controlled indentation to position-and-depth prediction.</p>
+<p class="case-meta" data-es="Proyecto de equipo · Yanxing Huo y Xiaoyuan Zhang · Mi trabajo: plataforma de adquisición, etiquetado de datos y visualización">Team project · Yanxing Huo & Xiaoyuan Zhang<br>My work: acquisition setup, data alignment, and prediction visualization.</p>
 <div class="case-stats">
 <div><strong>15 → 3</strong><span data-es="canales de señal → coordenadas">signal channels → coordinates</span></div>
 <div><strong>2,000</strong><span data-es="pulsaciones registradas">recorded indentations</span></div>
@@ -23,11 +23,11 @@
 </div>
 </section>
 <section class="case-section">
-<h2><span class="case-number">01</span><span class="case-title" data-es="Convertir una deformación en una señal">Turn deformation into a signal</span></h2>
+<h2><span class="case-number">01</span><span class="case-title" data-es="Principio de detección">Sensing principle</span></h2>
 <div class="case-grid">
 <div><p data-es="Al presionar la estructura de celosía, los imanes incorporados cambian de posición u orientación. Los magnetómetros detectan el cambio del campo. El modelo aprende a convertir 15 canales en una estimación de x, y y profundidad de penetración.">Pressing the lattice displaces or reorients its embedded magnets. Magnetometers detect the resulting field changes. A model learns to map 15 channels to an estimate of x, y, and indentation depth.</p>
-<p class="case-note" data-es="Alcance: un único punto de contacto. Este proyecto reproduce y amplía un flujo de trabajo basado en eFlesh; no presenta eFlesh como una invención propia.">Scope: single-point contact. This project reproduces and develops a workflow based on eFlesh; eFlesh itself is prior work.</p></div>
-<figure class="case-figure"><img src="images/eflesh/sensor.jpg" width="1024" height="768" alt="Magnetic lattice sensor mounted on its fixture" data-alt-es="Sensor de celosía magnética montado en su soporte"><figcaption data-es="Nuestro montaje del sensor. Imagen extraída de la presentación del proyecto, p. 28.">Our sensor assembly. Extracted from the project presentation, p. 28.</figcaption></figure>
+<p class="case-note" data-es="Alcance: contacto en un solo punto. eFlesh es un trabajo previo; nuestra contribución fue reproducir y evaluar el flujo de detección.">Scope: single-point contact. eFlesh is prior work; our contribution was reproducing and evaluating the sensing workflow.</p></div>
+<figure class="case-figure"><img src="images/eflesh/sensor.jpg" width="1024" height="768" alt="Magnetic lattice sensor mounted on its fixture" data-alt-es="Sensor de celosía magnética montado en su soporte"><figcaption data-es="El sensor de celosía magnética montado en nuestro soporte.">The magnetic lattice sensor mounted on our fixture.</figcaption></figure>
 </div>
 <ol class="case-flow">
 <li><b data-es="Presionar">Press</b><span data-es="Contacto deforma la celosía">Contact deforms the lattice</span></li>
@@ -37,16 +37,15 @@
 </ol>
 </section>
 <section class="case-section case-section--tint">
-<h2><span class="case-number">02</span><span class="case-title" data-es="Adquirir datos con etiquetas conocidas">Collect data with known labels</span></h2>
+<h2><span class="case-number">02</span><span class="case-title" data-es="Construir el conjunto de datos">Build the dataset</span></h2>
 <div class="case-grid">
-<figure class="case-figure"><img loading="lazy" src="images/eflesh/acquisition.jpg" width="788" height="564" alt="Three-axis machine pressing the tactile sensor" data-alt-es="Máquina de tres ejes presionando el sensor táctil"><figcaption data-es="Adquisición automatizada con una máquina de tres ejes; presentación, p. 11.">Automated acquisition on a three-axis machine; presentation, p. 11.</figcaption></figure>
-<div><p data-es="Recorrimos una zona nominal de 30 × 30 mm con un paso de 1,5 mm: 20 × 20 posiciones y cinco profundidades (2, 3, 4, 5 y 6 mm). Las 2.000 pulsaciones tardaron unas 3,5 horas.">We sampled a nominal 30 × 30 mm area at a 1.5 mm step: 20 × 20 positions and five depths (2, 3, 4, 5, and 6 mm). The 2,000 indentations took approximately 3.5 hours.</p>
-<p data-es="La secuencia programada proporciona las etiquetas de posición y profundidad. Los registros magnéticos continuos deben alinearse con esa secuencia antes de entrenar.">The programmed sequence provides the position and depth labels. Continuous magnetic recordings must be aligned with that sequence before training.</p>
-<p class="case-note" data-es="Estos son los parámetros de nuestra adquisición, no los del experimento del artículo original.">These are our acquisition settings, not the original paper’s experimental settings.</p></div>
+<figure class="case-figure"><img loading="lazy" src="images/eflesh/acquisition.jpg" width="788" height="564" alt="Three-axis machine pressing the tactile sensor" data-alt-es="Máquina de tres ejes presionando el sensor táctil"><figcaption data-es="Adquisición automatizada con una máquina de tres ejes.">Automated acquisition on a three-axis machine.</figcaption></figure>
+<div><p data-es="La máquina recorrió una zona nominal de 30 × 30 mm con pasos de 1,5 mm y cinco profundidades. Así obtuvimos 2.000 indentaciones etiquetadas en unas 3,5 horas.">The machine scanned a nominal 30 × 30 mm area at 1.5 mm intervals and five depths, producing 2,000 labelled indentations in approximately 3.5 hours.</p>
+<p data-es="La posición programada aporta las etiquetas; el registro magnético continuo debe segmentarse y emparejarse con cada indentación antes del entrenamiento.">The programmed positions provide the labels; the continuous magnetic recording must be segmented and paired with each indentation before training.</p></div>
 </div>
 </section>
 <section class="case-section">
-<h2><span class="case-number">03</span><span class="case-title" data-es="Alinear señales y pulsaciones">Align signals with individual presses</span></h2>
+<h2><span class="case-number">03</span><span class="case-title" data-es="Emparejar señales e indentaciones">Pair signals with presses</span></h2>
 <p data-es="Detectar pulsaciones únicamente mediante diferencias de señal fallaba cuando la respuesta era débil. Aprovechamos el inicio y los periodos de los ciclos de la máquina para segmentar los registros y asociarlos a las coordenadas programadas.">Detecting presses from signal differences alone was unreliable when the response was weak. We used the machine’s start time and cycle periods to segment the recordings and associate them with programmed coordinates.</p>
 <ol class="case-flow">
 <li><b data-es="Registro bruto">Raw recording</b><span data-es="Señales continuas de 15 canales">Continuous 15-channel signals</span></li>
@@ -54,39 +53,39 @@
 <li><b data-es="Suavizado">Smoothing</b><span data-es="Reducir las fluctuaciones">Reduce fluctuations</span></li>
 <li><b data-es="Segmentación">Segmentation</b><span data-es="Emparejar cada pulsación con x, y, z">Pair each press with x, y, z</span></li>
 </ol>
-<figure class="case-figure"><img loading="lazy" src="images/eflesh/segmentation.png" width="1485" height="264" alt="Recorded signal with markers identifying indentation cycles" data-alt-es="Señal registrada con marcadores de los ciclos de pulsación"><figcaption data-es="Marcadores de segmentación en la señal de referencia; presentación, p. 17.">Segmentation markers on the reference signal; presentation, p. 17.</figcaption></figure>
+<figure class="case-figure"><img loading="lazy" src="images/eflesh/segmentation.png" width="1485" height="264" alt="Recorded signal with markers identifying indentation cycles" data-alt-es="Señal registrada con marcadores de los ciclos de pulsación"><figcaption data-es="Marcadores de segmentación sobre la señal de referencia.">Segmentation markers on the reference signal.</figcaption></figure>
 </section>
 <section class="case-section case-section--result">
-<h2><span class="case-number">04</span><span class="case-title" data-es="Aprender y comprobar la interpolación">Learn and check interpolation</span></h2>
+<h2><span class="case-number">04</span><span class="case-title" data-es="Evaluar la interpolación espacial">Evaluate spatial interpolation</span></h2>
 <div class="case-grid">
-<div><p data-es="Estandarizamos los canales y entrenamos un perceptrón multicapa para estimar tres coordenadas. Una partición espacial en damero utiliza posiciones alternas para entrenamiento y validación.">We standardized the channels and trained a multilayer perceptron to regress three coordinates. A spatial checkerboard split assigns alternating positions to training and validation.</p>
+<div><p data-es="Estandarizamos los 15 canales y entrenamos un perceptrón multicapa para estimar x, y y profundidad. Una partición espacial en damero reserva posiciones alternas para validación.">We standardized the 15 channels and trained a multilayer perceptron to estimate x, y, and depth. A spatial checkerboard split reserves alternating positions for validation.</p>
 <p class="case-note" data-es="Esta evaluación comprueba la interpolación entre posiciones. No demuestra por sí sola estabilidad entre días, transferencia a otro sensor ni reconocimiento de varios contactos.">This evaluation probes interpolation between positions. It does not by itself establish day-to-day stability, transfer to another sensor, or multi-contact recognition.</p></div>
-<figure class="case-figure small-figure"><img loading="lazy" src="images/eflesh/checkerboard.png" width="474" height="335" alt="Checkerboard pattern illustrating alternating train and validation positions" data-alt-es="Damero que ilustra posiciones alternas de entrenamiento y validación"><figcaption data-es="Blanco: entrenamiento. Negro: validación. Esquema de la presentación, p. 18; no representa el tamaño exacto de la cuadrícula.">White: training. Black: validation. Schematic from p. 18, not the exact grid dimensions.</figcaption></figure>
+<figure class="case-figure small-figure"><img loading="lazy" src="images/eflesh/checkerboard.png" width="474" height="335" alt="Checkerboard pattern illustrating alternating train and validation positions" data-alt-es="Damero que ilustra posiciones alternas de entrenamiento y validación"><figcaption data-es="Blanco: entrenamiento. Negro: validación. Esquema conceptual, no dimensiones exactas.">White: training. Black: validation. Conceptual split, not exact grid dimensions.</figcaption></figure>
 </div>
 <table class="case-table"><caption data-es="Errores por eje informados en la presentación, p. 27 (mm)">Axis-wise errors reported in the presentation, p. 27 (mm)</caption><thead><tr><th data-es="Eje">Axis</th><th>MAE</th><th>RMSE</th></tr></thead><tbody><tr><th>X</th><td>0.5742</td><td>0.8045</td></tr><tr><th>Y</th><td>0.5432</td><td>0.7353</td></tr><tr><th>Z</th><td>0.1833</td><td>0.2462</td></tr></tbody></table>
 <p class="case-note" data-es="Ambas métricas cuantifican error de predicción. No interpretamos el RMSE como una medida independiente de estabilidad temporal.">Both metrics quantify prediction error. We do not interpret RMSE as an independent measure of temporal stability.</p>
 </section>
 <section class="case-section">
-<h2><span class="case-number">05</span><span class="case-title" data-es="Hacer visible el contacto">Make touch visible</span></h2>
+<h2><span class="case-number">05</span><span class="case-title" data-es="Visualizar la predicción">Visualize the prediction</span></h2>
 <div class="case-grid">
-<figure class="case-figure"><img loading="lazy" src="images/eflesh/demo.png" width="1100" height="905" alt="Screenshot of the contact-position and depth visualization" data-alt-es="Captura de la visualización de posición y profundidad de contacto"><figcaption data-es="Captura del demostrador, extraída de la p. 28.">Demo screenshot extracted from p. 28.</figcaption></figure>
+<figure class="case-figure"><img loading="lazy" src="images/eflesh/demo.png" width="1100" height="905" alt="Screenshot of the contact-position and depth visualization" data-alt-es="Captura de la visualización de posición y profundidad de contacto"><figcaption data-es="Interfaz de demostración para posición y profundidad predichas.">Demo interface for predicted position and depth.</figcaption></figure>
 <div><p data-es="La interfaz representa la posición estimada con un punto y la profundidad con una elevación de la malla. Es una visualización del contacto predicho, no una medición completa de la forma de la superficie.">The interface shows the predicted position as a point and depth as a raised mesh. This is a visualization of the predicted contact, not a full measurement of the surface shape.</p><p class="case-note" data-es="La presentación muestra una interfaz que se actualiza en vivo, pero no proporciona una medición de latencia.">The presentation demonstrates a live-updating interface but does not provide a measured latency.</p></div>
 </div>
 </section>
 <section class="case-section case-section--reflection">
-<h2><span class="case-number">06</span><span class="case-title" data-es="Lo que probaríamos después">What we would test next</span></h2>
+<h2><span class="case-number">06</span><span class="case-title" data-es="Límites y siguientes pruebas">Limits and next tests</span></h2>
 <div class="case-grid">
-<div><p data-es="Orden de adquisición: probar trayectorias distintas para investigar la diferencia de error entre X e Y. Es una hipótesis, no una causa demostrada."><strong>Acquisition order:</strong> test different scan paths to investigate the X/Y error difference. This is a hypothesis, not an established cause.</p>
-<p data-es="Durabilidad: se observó daño tras 2.000 pulsaciones. El siguiente paso es ensayar una capa superior protectora y geometrías de celosía alternativas."><strong>Durability:</strong> damage was observed after 2,000 presses. A protective top layer and revised lattice geometry are next design candidates.</p>
-<p data-es="Varios contactos: la respuesta magnética combina deformaciones. Las aplicaciones plantares requerirían nuevos datos y validación; no están demostradas por este modelo de un solo contacto."><strong>Multiple contacts:</strong> magnetic responses mix deformations. Foot-contact applications would require new data and validation; they are not demonstrated by this single-contact model.</p></div>
-<figure class="case-figure"><img loading="lazy" src="images/eflesh/damage.jpg" width="1639" height="1229" alt="Visible holes in the lattice after repeated indentation" data-alt-es="Agujeros visibles en la celosía tras pulsaciones repetidas"><figcaption data-es="Daño superficial documentado en la presentación, p. 32.">Surface damage documented in the presentation, p. 32.</figcaption></figure>
+<ul class="case-list"><li data-es="Probar diferentes trayectorias de escaneo para investigar la diferencia de error entre X e Y.">Test different scan paths to investigate the X/Y error difference.</li>
+<li data-es="Añadir una capa protectora o revisar la celosía tras observar daños después de 2.000 indentaciones.">Add a protective layer or revise the lattice after damage appeared following 2,000 indentations.</li>
+<li data-es="Recoger nuevos datos antes de extender el modelo de contacto único a varios contactos.">Collect new data before extending the single-contact model to multiple contacts.</li></ul>
+<figure class="case-figure"><img loading="lazy" src="images/eflesh/damage.jpg" width="1639" height="1229" alt="Visible holes in the lattice after repeated indentation" data-alt-es="Agujeros visibles en la celosía tras pulsaciones repetidas"><figcaption data-es="Daño superficial tras las pruebas repetidas.">Surface damage after repeated testing.</figcaption></figure>
 </div>
 </section>
 <aside class="case-source">
 <span data-es="Basado en el trabajo original:">Based on the original work:</span>
 <a href="https://arxiv.org/abs/2506.09994">eFlesh: Highly customizable Magnetic Touch Sensing using Cut-Cell Microstructures</a>
-<span data-es=" · Pattabiraman et al., 2025. Las imágenes y los resultados de esta página proceden de nuestra presentación del proyecto."> · Pattabiraman et al., 2025. Images and project results on this page are from our project presentation.</span>
+<span data-es=" · Pattabiraman et al., 2025. Las imágenes y resultados proceden de nuestro proyecto de reproducción."> · Pattabiraman et al., 2025. Images and results are from our reproduction project.</span>
 </aside>
 </main>
-<div class="wrap"><footer><a href="index.html#projects">← Back to projects</a></footer></div>
+<div class="wrap"><footer><a href="index.html#projects">Back to projects</a></footer></div>
 </body></html>

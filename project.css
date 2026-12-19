@@ -77,3 +77,14 @@ html{overflow-x:clip}
 @media(max-width:400px){.case-flow,.case-stats{grid-template-columns:1fr}.case-flow{row-gap:22px}.case-flow li,.case-flow li+li,.case-flow li:nth-child(3){border-left:0;padding:0}.case-stats{border-bottom:0}.case-stats div,.case-stats div+div{border-left:0;border-bottom:1px solid #c7cbbf;padding:14px 0}}
 @media(max-width:560px){.case-image-pair{grid-template-columns:1fr}}
 @media(max-width:620px){.case-hero-media img{height:260px}.case-image-pair--equal .case-figure img,.case-figure--crop img{height:220px}}
+
+/* Keep the narrative hierarchy quiet; project identity lives mainly in the opening. */
+.case-section--tint::before,.case-section--reflection::before{background:transparent}
+.case-section--result{color:inherit}
+.case-section--result::before{background:transparent;border-top:2px solid var(--case-accent)}
+.case-section--result .case-number,.case-section--result p strong{color:var(--case-accent)}
+.case-section--result .case-note,.case-section--result figcaption,.case-section--result .case-table caption{color:#65716b}
+.case-section--result .case-table th,.case-section--result .case-table td{border-color:#c7cbbf}
+.case-section--result .small-figure{background:transparent}
+.case-figure img,.case-hero-media img{image-rendering:auto}
+.case-number{opacity:.82}
