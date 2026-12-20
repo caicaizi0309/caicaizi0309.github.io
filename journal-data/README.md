@@ -1,9 +1,26 @@
-# Leaves handwritten journal archive
+# Leaves · 日记网站
 
-The public `/leaves/` page is **read-only**. Entries are in `journal-data/index.json` and processed scans in `journal-images/`. The viewer contains **no upload, GitHub token, import, deletion, or browser OCR controls**.
+## 网站结构
+- `leaves/index.html` / `site.js` / `site.css`：首页、归档、月历和年历。
+- `leaves/read.html` / `reader.js` / `reader.css`：单独的日记阅读页，左边展示原始扫描图，右边显示并校对文字。
+- `journal-data/index.json`：逐篇日记的元数据和转录内容。一张图片可能对应多个日期。
+- `journal-images/`：仅存放确认已经入库的扫描图片。网站只读，没有网页端上传入口。
 
-Workflow: place photos in the local Desktop/1 folder; an authorized assistant reads and reviews the images, corrects perspective, crops to the paper, optimizes lighting, exports metadata-free WebP and transcribes entries. Multiple dated entries on one paper page should be split into separate JSON objects pointing to the same scan; a single entry spanning multiple photos lists both filenames.
+## 电脑端导入约定
+投递目录：`桌面\1`
 
-Original photos stay on the owner's computer and are not committed. Never use the photo's file modification time as the journal date. Handwritten uncertain passages should be marked with `review` and verified against the original scan before being treated as a verbatim transcription. The `tasks` array describes historical tasks, not a live to-do list.
+- **根目录**：未入库的新图片。用户自己裁剪、透视矫正、调光和旋转；助手不再进行任何编辑/压缩/格式转换。
+- **`桌面\1\已上传`**：在 GitHub 上传、更新 JSON 及网页核对成功后，原始本地文件移入此目录；不覆盖、不删除。
+- 助手只处理根目录中的文件；永远不要把 `已上传` 中的图片重复导入。
+- 先读取手写日期、转录文字、识别页面续写关系；日期不明不能拿文件修改时间代替；不确定的转录用 `review` 标记。
+- 仅在确认其已处理后，将新文件以 `YYYY-MM-DD-01.jpg` 等规范名字上传 GitHub。原始像素内容保持不变。
+- 同日多张连续纸页用编号区分；同一纸页包含多个日期时，共享同一张文件。
+- 对新旧记录校验重复和冲突，不能覆盖已存在的人工校对；新增条目写入 `journal-data/index.json`。
+- GitHub Pages 正常部署、公开文件地址可以访问后，才可移动本地源图到 `已上传`。没能核实上传就继续留根目录以便重试。
+- 若用户准备清空根目录，请勿擅自清空、迁移未上传的照片。
 
-**Privacy:** This repository and deployed website are public. Journal scans and transcripts are accessible to anyone with the address and might remain in Git history even after deletion. Do not publish content that must remain private.
+## 人工校对
+右侧「修改文字」只保存在本机浏览器。导出的 `leaves-corrections-*.json` 需要由助手合并进仓库，之后各设备才能共享。
+
+## 安全提醒
+这是 **公开 GitHub 仓库及 GitHub Pages**；手写日记与转录文字可被任意访问者看到。即使删除文件，历史提交中仍可能存在副本。请勿在此保管需要严格保密的记录。

@@ -56,7 +56,7 @@ function render(){
  $('#nextPage').disabled=state.index===state.pages.length-1;
  const photo=$('#scanImage');photo.onload=()=>setZoom(1);
  photo.src=imageBase+page.file;photo.alt=formatPageDate(page)+' 手写日记扫描照片';
- $('#fullImage').href=imageBase+page.file;
+
  state.zoom=1;$('#zoomValue').textContent='100%';
  if(photo.complete&&photo.naturalWidth)requestAnimationFrame(()=>setZoom(1));
  renderTranscript();
@@ -106,7 +106,7 @@ function renderTranscript(){
   wrap.append(section);
  }
  const count=Object.keys(state.corrections).length;
- $('#localStatus').textContent=count?count+' 篇已在本机校对 · 尚未同步 GitHub':'转录可修改 · 保存仅限当前设备';
+ $('#localStatus').textContent=count?count+' 篇本机校对，导出后可同步':'';
 }
 function saveCorrection(event,entry,fields){
  event.preventDefault();
@@ -147,9 +147,9 @@ function goPage(step){
 function bind(){
  $('#prevPage').onclick=()=>goPage(-1);$('#nextPage').onclick=()=>goPage(1);
  $('#zoomIn').onclick=()=>setZoom(state.zoom+.25);$('#zoomOut').onclick=()=>setZoom(state.zoom-.25);
- $('#zoomReset').onclick=()=>setZoom(1);$('#scanImage').ondblclick=()=>setZoom(state.zoom===1?2:1);
- $('#exportCorrections').onclick=exportCorrections;$('#copyCorrections').onclick=copyCorrections;
- $('#restoreDefault').onclick=()=>{const n=Object.keys(state.corrections).length;toast(n?n+' 篇有本机校对，使用底部按钮导出':'目前没有本机校对记录')};
+ $('#scanImage').ondblclick=()=>setZoom(state.zoom===1?2:1);
+ $('#exportCorrections').onclick=exportCorrections;
+
  document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea,[contenteditable]'))return;
   if(e.key==='ArrowLeft'){e.preventDefault();goPage(-1)}
