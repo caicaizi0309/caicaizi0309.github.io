@@ -1,169 +1,32 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4efe6" />
-    <meta name="description" content="把手写日记轻轻收进时间里。" />
-    <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=github-2" />
-    <title>日记簿 · 手写生活档案</title>
-  </head>
-  <body>
-    <div class="paper-noise" aria-hidden="true"></div>
-
-    <header class="topbar">
-      <a class="brand" href="#today" aria-label="回到今天">
-        <span class="brand-mark">日</span>
-        <span><b>日记簿</b><small>MY HANDWRITTEN DAYS</small></span>
-      </a>
-      <button class="icon-button" id="openSettings" aria-label="设置与备份">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.94 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.57 15 1.7 1.7 0 0 0 3 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.88L4.2 7l2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.57 1.7 1.7 0 0 0 10 3h4v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06L19.8 7l-.06.06a1.7 1.7 0 0 0-.34 1.88A1.7 1.7 0 0 0 21 10v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg>
-      </button>
-    </header>
-
-    <main>
-      <div class="sync-strip"><span id="syncStatus" role="status">正在读取 GitHub 日记…</span><button id="syncNow" class="text-button">同步</button><button id="connectShortcut" class="text-button">连接上传</button></div>
-      <section class="view active" id="todayView" data-view="today">
-        <div class="hero">
-          <p class="eyebrow" id="todayLabel"></p>
-          <h1>今天，<br /><em>写下了什么？</em></h1>
-          <p class="hero-note">把纸页对准镜头。余下的，交给这里。</p>
-        </div>
-
-        <div class="capture-card">
-          <div class="capture-illustration" aria-hidden="true">
-            <span class="page-line l1"></span><span class="page-line l2"></span><span class="page-line l3"></span>
-            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-          </div>
-          <button class="primary-button" id="cameraButton">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.4-2h7.2L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
-            拍下这一页
-          </button>
-          <button class="text-button" id="galleryButton">或从相册选择</button>
-          <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
-          <input id="galleryInput" type="file" accept="image/*" hidden />
-        </div>
-
-        <section class="recent-section">
-          <div class="section-heading"><h2>最近的日子</h2><button class="text-button nav-link" data-target="calendar">查看全部</button></div>
-          <div class="entry-list" id="recentEntries"></div>
-          <div class="empty-state" id="todayEmpty">
-            <span>✦</span><p>第一篇日记，会从这里开始。</p>
-          </div>
-        </section>
-      </section>
-
-      <section class="view" id="calendarView" data-view="calendar">
-        <div class="page-title"><p class="eyebrow">ARCHIVE</p><h1>时间里的字迹</h1></div>
-        <div class="segmented" role="tablist">
-          <button class="active" data-calendar-mode="month">月历</button>
-          <button data-calendar-mode="year">年历</button>
-        </div>
-        <div id="monthPanel">
-          <div class="calendar-toolbar">
-            <button class="circle-button" id="prevMonth" aria-label="上个月">←</button>
-            <h2 id="monthTitle"></h2>
-            <button class="circle-button" id="nextMonth" aria-label="下个月">→</button>
-          </div>
-          <div class="weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
-          <div class="month-grid" id="monthGrid"></div>
-          <div class="mood-legend"><span>心情</span><i class="mood-great"></i><i class="mood-good"></i><i class="mood-neutral"></i><i class="mood-low"></i><small>明亮 → 低落</small></div>
-        </div>
-        <div id="yearPanel" hidden>
-          <div class="calendar-toolbar"><button class="circle-button" id="prevYear">←</button><h2 id="yearTitle"></h2><button class="circle-button" id="nextYear">→</button></div>
-          <div class="year-grid" id="yearGrid"></div>
-        </div>
-        <div class="selected-day" id="selectedDayEntries"></div>
-      </section>
-
-      <section class="view" id="insightsView" data-view="insights">
-        <div class="page-title"><p class="eyebrow">SMALL DISCOVERIES</p><h1>日子悄悄说的话</h1></div>
-        <div class="insight-summary">
-          <div><strong id="entryCount">0</strong><span>篇日记</span></div>
-          <div><strong id="dayCount">0</strong><span>个日子</span></div>
-          <div><strong id="wordCount">0</strong><span>识别字数</span></div>
-        </div>
-        <section class="insight-card mood-card">
-          <div class="section-heading"><div><p class="eyebrow">MOOD</p><h2>最近的心情色彩</h2></div></div>
-          <div class="mood-stream" id="moodStream"></div>
-          <p class="card-caption" id="moodCaption">多记录几天，这里会慢慢长出颜色。</p>
-        </section>
-        <section class="insight-card">
-          <div class="section-heading"><div><p class="eyebrow">PEOPLE & WORDS</p><h2>常出现在字里的人</h2></div></div>
-          <div class="name-cloud" id="nameCloud"></div>
-          <p class="card-caption">来自识别文字中的称呼与常用词，可在每篇日记里修正。</p>
-        </section>
-        <section class="insight-card quote-card" id="memoryCard" hidden>
-          <p class="eyebrow">A PAGE FROM BEFORE</p><blockquote id="memoryText"></blockquote><button class="text-button" id="openMemory">翻开那一天 →</button>
-        </section>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="主要导航">
-      <button class="active" data-target="today"><span>⌂</span>今天</button>
-      <button data-target="calendar"><span>▦</span>日历</button>
-      <button class="capture-nav" id="quickCapture" aria-label="快速拍照"><span>＋</span></button>
-      <button data-target="insights"><span>◌</span>发现</button>
-      <button id="navSettings"><span>≡</span>更多</button>
-    </nav>
-
-    <dialog id="editorDialog" class="sheet-dialog editor-dialog">
-      <form method="dialog" class="dialog-shell" id="editorForm">
-        <div class="dialog-header">
-          <button class="text-button" type="button" id="cancelEditor">取消</button><h2>整理这一页</h2><button class="text-button save-button" id="saveEntry" type="submit">保存</button>
-        </div>
-        <div class="scan-stage" id="scanStage">
-          <canvas id="scanCanvas"></canvas>
-          <div class="scan-message" id="scanMessage"><span class="spinner"></span><b>正在寻找纸张边缘…</b><small>第一次识别可能需要一点时间</small></div>
-        </div>
-        <div class="editor-fields">
-          <label>日期<input type="date" id="entryDate" required /></label>
-          <fieldset><legend>这一天是什么颜色？</legend><div class="mood-picker" id="moodPicker">
-            <label><input type="radio" name="mood" value="great"><span class="mood-great">很好</span></label>
-            <label><input type="radio" name="mood" value="good"><span class="mood-good">不错</span></label>
-            <label><input type="radio" name="mood" value="neutral" checked><span class="mood-neutral">平常</span></label>
-            <label><input type="radio" name="mood" value="low"><span class="mood-low">低落</span></label>
-          </div></fieldset>
-          <label>识别出的文字<textarea id="ocrText" rows="10" placeholder="识别结果会出现在这里。你可以直接修改。"></textarea></label>
-          <label>这篇里出现的人 <input type="text" id="peopleText" placeholder="用逗号分开，例如：妈妈，小陈" /></label>
-          <div class="ocr-actions"><button type="button" class="secondary-button" id="retryCrop">重新裁剪</button><button type="button" class="secondary-button" id="retryOcr">重新识别文字</button></div>
-          <p class="privacy-note">保存后同步到 GitHub，手机与电脑共享。上传成功前会保留本机副本。</p>
-        </div>
-      </form>
-    </dialog>
-
-    <dialog id="entryDialog" class="sheet-dialog entry-dialog">
-      <div class="dialog-shell">
-        <div class="dialog-header"><button class="text-button" id="closeEntry">关闭</button><h2 id="detailDate"></h2><button class="text-button danger-text" id="deleteEntry">删除</button></div>
-        <img id="detailImage" alt="手写日记照片" />
-        <div class="entry-detail-body"><span id="detailMood" class="mood-pill"></span><p id="detailText"></p><div id="detailPeople"></div></div>
-      </div>
-    </dialog>
-
-    <dialog id="settingsDialog" class="sheet-dialog settings-dialog">
-      <div class="dialog-shell">
-        <div class="dialog-header"><button class="text-button" id="closeSettings">完成</button><h2>保存与备份</h2><span></span></div>
-        <div class="settings-body">
-          <section><p class="eyebrow">GITHUB SYNC</p><h3>手机写，电脑看</h3><p>照片、文字、日期和心情一起存入你的 GitHub 仓库。电脑端无需配置，打开即可读取；需要上传的设备连接一次即可。</p>
-            <p id="connectionStatus" role="status">当前设备尚未配置上传凭证。</p>
-            <label class="token-field">GitHub 上传凭证<input id="githubToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" /></label>
-            <label class="remember-token"><input id="rememberToken" type="checkbox" /> 在这台私人设备记住凭证（同域页面也可能访问）</label>
-            <div class="button-row"><button class="secondary-button" id="connectGithub">连接并同步本机日记</button><button class="text-button" id="disconnectGithub">移除本机凭证</button></div>
-            <details class="connection-help"><summary>第一次连接：如何获取上传凭证</summary>
-              <ol><li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 凭证页面</a>，创建 Fine-grained token。</li><li>Repository access 选择 Only select repositories，只勾选 <b>caicaizi0309.github.io</b>。</li><li>Repository permissions 中把 <b>Contents</b> 设置为 <b>Read and write</b>，选择有效期并生成。</li><li>复制到上面的输入框，点“连接并同步本机日记”。凭证不要写进仓库或发到聊天里。</li></ol>
-            </details>
-            <p>日记存入公开仓库，知道地址的人能读取；删除后 Git 历史仍可能保留旧版本。</p>
-          </section>
-          <section><p class="eyebrow">BACKUP</p><h3>再留一份备份</h3><p>断网时先保存在本机，联网且已连接上传后自动补传。旧版本保存在这台设备里的日记也可一起同步。</p><div class="button-row"><button class="secondary-button" id="exportData">导出备份</button><button class="secondary-button" id="importData">导入备份</button><input type="file" id="importInput" accept="application/json" hidden /></div></section>
-        </div>
-      </div>
-    </dialog>
-
-    <div class="toast" id="toast" role="status"></div>
-    <script src="./app.js?v=github-2" type="module"></script>
-  </body>
-</html>
-
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4efe6"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="description" content="Leaves — a little archive of handwritten days">
+<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./archive.css?v=3"><title>Leaves · 手写日记档案</title>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="shell">
+<header class="topbar"><a class="logo" href="#home" data-nav="home"><span class="logo-symbol">✳</span><span><strong>leaves<span class="logo-dot">.</span></strong><small>THE DAYS, AS THEY WERE</small></span></a><div class="top-actions"><span id="syncStatus" class="status">正在读取档案…</span><button id="reload" class="round" title="刷新档案" aria-label="刷新档案">↻</button></div></header>
+<main>
+<section id="home" class="view active">
+<div class="hero"><div class="eyebrow"><span class="little-star">✷</span> A SMALL COLLECTION OF DAYS <span class="line"></span> EST. 2024</div><h1>日子落在纸上，<br><em>就成了叶子。</em></h1><p>留住手写的温度，也留住那些没有说完的故事。</p><div class="hero-meta"><span id="countMeta">— 篇手记</span><i></i><span id="dateMeta">—</span></div></div>
+<div class="section-header"><div><span class="eyebrow">RECENT PAGES</span><h2>最近的篇章</h2></div><button class="simple-link" data-nav="archive">翻看全部 <span>↗</span></button></div>
+<div id="recentCards" class="cards"></div>
+<div class="section-header lower"><div><span class="eyebrow">ANOTHER SEASON</span><h2>从前的某一天</h2></div></div><div id="memory" class="memory-card"></div>
+</section>
+<section id="archive" class="view"><div class="page-heading"><span class="eyebrow">EVERY LITTLE MOMENT</span><h1>时光的目录<span class="heading-star">✳</span></h1><p>每个写下来的日子，都有自己的位置。</p></div>
+<div class="filters"><label class="search-wrap"><span>⌕</span><input type="search" id="search" placeholder="找一段记忆、一句话……" autocomplete="off"></label><select id="yearFilter" aria-label="筛选年份"><option value="">所有年份</option></select></div>
+<div class="archive-head"><span id="filterCount">全部日记</span><span>按日期从近到远</span></div><div id="timeline" class="timeline"></div></section>
+<section id="calendar" class="view"><div class="page-heading"><span class="eyebrow">AN ORDINARY CALENDAR</span><h1>有字迹的日子<span class="heading-star">✷</span></h1><p>在时间里，拾起某一页。</p></div><div class="calendar-card"><div class="month-tools"><button id="prevMonth" class="round">←</button><strong id="monthLabel"></strong><button id="nextMonth" class="round">→</button></div><div class="weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="monthGrid" class="month-grid"></div></div><div id="dayResults"></div></section>
+<section id="notes" class="view"><div class="page-heading"><span class="eyebrow">LITTLE THINGS TO REMEMBER</span><h1>字里行间的事<span class="heading-star">✳</span></h1><p>从手写日记中整理出的计划与提醒，保留当时的状态。</p></div><div class="summary-grid"><div><strong id="totalEntries">0</strong><span>篇日记</span></div><div><strong id="totalDays">0</strong><span>个日子</span></div><div><strong id="totalTasks">0</strong><span>件提到的事</span></div></div><div class="section-header"><div><span class="eyebrow">FROM THE PAGES</span><h2>日记中的待办</h2></div></div><div id="tasksList" class="task-list"></div><aside class="notice">这些事项来自历史日记，并不是当前日程提醒。完成情况只按当时纸页的明确标记记录，未标注的不代表尚未完成。</aside></section>
+</main>
+<footer class="footer"><span>leaves. <span class="tiny">© a handwritten life</span></span><span>made of little moments ✳</span></footer>
+</div>
+<nav class="mobile-nav" aria-label="页面导航"><button data-nav="home" class="active"><span>⌂</span>首页</button><button data-nav="archive"><span>▤</span>归档</button><button data-nav="calendar"><span>▦</span>日历</button><button data-nav="notes"><span>✳</span>随记</button></nav>
+<dialog id="entryDialog" class="entry-dialog"><div class="dialog-inner"><button id="closeDialog" class="close-dialog" aria-label="关闭">×</button><div class="dialog-content"><div class="entry-copy"><span class="eyebrow" id="detailDate"></span><h2 id="detailTitle"></h2><span id="detailReview" class="proofread" hidden>初次转录 · 待校对字迹</span><p id="detailText"></p><div id="detailTags" class="tags"></div><section id="detailTasks" class="detail-tasks" hidden><h3>这一天提到的事</h3><div id="detailTaskList"></div></section></div><div class="page-gallery" id="detailGallery"></div></div></div></dialog>
+<div class="toast" id="toast" role="status"></div><script src="./archive.js?v=3" type="module"></script>
+</body></html>
