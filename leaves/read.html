@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4efe6"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="description" content="Leaves · 翻阅手写日记"><title>阅读日记 · Leaves</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./site.css?v=6"><link rel="stylesheet" href="./reader.css?v=6">
+</head>
+<body class="reader-body">
+<div class="reader-app">
+<header class="reading-topbar">
+<a class="reader-back" id="backLink" href="./#archive">← <span>返回目录</span></a>
+<a class="reader-logo" href="./#home"><span>✳</span> leaves.</a>
+<div class="reader-utilities"><button id="restoreDefault" class="quiet-button" type="button" title="查看当前校对状态">校对记录</button><span id="pageCounter" class="page-counter">— / — 页</span></div>
+</header>
+<main class="reading-main">
+<section class="scan-side" aria-label="手写日记图片">
+<div class="scan-header"><span class="overline">HANDWRITTEN PAGE</span><span id="scanDate"></span></div>
+<div class="scan-frame" id="scanFrame">
+<div class="scan-sheet" id="scanSheet"><img id="scanImage" alt="日记手写照片" draggable="false"></div>
+</div>
+<div class="scan-tools"><div class="scan-zoom"><button id="zoomOut" type="button" aria-label="缩小图片">−</button><span id="zoomValue">100%</span><button id="zoomIn" type="button" aria-label="放大图片">＋</button><button id="zoomReset" type="button" class="reset-button">适应</button></div><a id="fullImage" href="#" target="_blank" rel="noopener noreferrer">单独查看图片 ↗</a></div>
+</section>
+<section class="text-side" aria-label="日记文字和校对">
+<div class="transcript-header"><span class="overline">TRANSCRIPTION · 可校对</span><span class="transcript-helper">文字可修改，原图不变</span></div>
+<div id="entryTranscripts" class="entry-transcripts"></div>
+<div class="correction-footer"><span id="localStatus">校对只保存于当前设备</span><div class="correction-buttons"><button id="copyCorrections" type="button">复制修改</button><button id="exportCorrections" type="button" class="export-button">导出校对 JSON ↓</button></div></div>
+</section>
+</main>
+<nav class="reader-pagination" aria-label="日记翻页"><button id="prevPage" type="button">← 上一页</button><span id="paginationDate">—</span><button id="nextPage" type="button">下一页 →</button></nav>
+</div>
+<div class="reader-toast" id="toast" role="status"></div>
+<script type="module" src="./reader.js?v=6"></script>
+</body></html>

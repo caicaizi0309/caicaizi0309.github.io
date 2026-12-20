@@ -1,45 +1,68 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4efe6"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
-<meta name="description" content="Leaves — a little archive of handwritten days">
-<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./archive.css?v=5"><title>Leaves · 手写日记档案</title>
+<meta name="description" content="Leaves · 手写生活档案">
+<title>Leaves · 日记档案</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./site.css?v=6">
 </head>
 <body>
-<div class="grain" aria-hidden="true"></div>
 <div class="shell">
-<header class="topbar"><a class="logo" href="#home" data-nav="home"><span class="logo-symbol">✳</span><span><strong>leaves<span class="logo-dot">.</span></strong><small>THE DAYS, AS THEY WERE</small></span></a><nav class="desktop-nav" aria-label="网站导航"><button data-nav="home" class="active">首页</button><button data-nav="archive">时光的目录</button><button data-nav="calendar">日历</button><button data-nav="notes">随记</button></nav><div class="top-actions"><button id="openGlobalSearch" class="search-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="globalSearchPanel"><span aria-hidden="true">⌕</span><span class="search-caption">搜索日记</span><kbd>⌘ K</kbd></button><span id="syncStatus" class="status">正在读取档案…</span><button id="reload" class="round" title="刷新档案" aria-label="刷新档案">↻</button></div></header>
-<section id="globalSearchPanel" class="global-search-panel" aria-label="全站日记搜索" hidden><div class="global-search-bar"><span aria-hidden="true">⌕</span><input id="globalSearchInput" type="search" placeholder="搜索日记、人物、待办……" autocomplete="off" aria-label="搜索全部日记"><button type="button" id="closeGlobalSearch" aria-label="关闭搜索">×</button></div><div id="globalSearchResults" class="global-search-results" aria-live="polite"></div><button type="button" id="seeAllResults" class="global-search-all">在时光目录中查看全部结果 →</button></section>
-<main>
-<section id="home" class="view active">
-<div class="hero"><div class="eyebrow"><span class="little-star">✷</span> A SMALL COLLECTION OF DAYS <span class="line"></span> EST. 2024</div><h1>日子落在纸上，<br><em>就成了叶子。</em></h1><p>留住手写的温度，也留住那些没有说完的故事。</p><div class="hero-meta"><span id="countMeta">— 篇手记</span><i></i><span id="dateMeta">—</span></div></div>
-<div class="section-header"><div><span class="eyebrow">RECENT PAGES</span><h2>最近的篇章</h2></div><button class="simple-link" data-nav="archive">翻看全部 <span>↗</span></button></div>
-<div id="recentCards" class="cards"></div>
-
+<header class="site-header">
+<a class="brand" href="./#home" data-nav="home"><span class="brand-symbol">✳</span><span><strong>leaves<span class="dot">.</span></strong><small>HANDWRITTEN DAYS</small></span></a>
+<nav class="desktop-nav" aria-label="主导航">
+<a data-nav="home" href="#home">首页</a>
+<a data-nav="archive" href="#archive">时光的目录</a>
+<a data-nav="calendar" href="#calendar">日历</a>
+</nav>
+<div class="header-actions"><button id="openSearch" class="icon-action" type="button" aria-label="搜索日记" aria-expanded="false" aria-controls="searchPanel">⌕ <span>搜索</span></button><button id="reload" class="icon-action refresh" type="button" aria-label="刷新日记">↻</button></div>
+</header>
+<section id="searchPanel" class="search-panel" hidden aria-label="搜索日记">
+<div class="search-panel-top"><label for="globalSearch">搜索日记</label><button id="closeSearch" type="button" aria-label="关闭搜索">×</button></div>
+<input id="globalSearch" type="search" placeholder="日期、人物、文字、标题……" autocomplete="off">
+<div id="searchResults" class="search-results" aria-live="polite"></div>
 </section>
-<section id="archive" class="view"><div class="page-heading"><button class="page-back" type="button" data-nav="home">← 返回首页</button><span class="eyebrow">EVERY LITTLE MOMENT</span><h1>时光的目录<span class="heading-star">✳</span></h1><p>每个写下来的日子，都有自己的位置。</p></div>
-<div class="filters"><label class="search-wrap"><span>⌕</span><input type="search" id="search" placeholder="找一段记忆、一句话……" autocomplete="off"></label><select id="yearFilter" aria-label="筛选年份"><option value="">所有年份</option></select><select id="sortOrder" aria-label="日记排序方式"><option value="date-desc">日期：新到旧</option><option value="date-asc">日期：旧到新</option><option value="length-desc">文字：长到短</option><option value="length-asc">文字：短到长</option></select></div>
-<div class="archive-head"><span id="filterCount">全部日记</span><span id="sortHint">最新的日记在最上面</span></div><div id="timeline" class="timeline"></div></section>
-<section id="calendar" class="view"><div class="page-heading"><span class="eyebrow">AN ORDINARY CALENDAR</span><h1>有字迹的日子<span class="heading-star">✷</span></h1><p>在时间里，拾起某一页。</p></div><div class="calendar-switch" role="group" aria-label="选择日历视图"><button type="button" id="showMonth" class="active" aria-pressed="true">月历</button><button type="button" id="showYear" aria-pressed="false">年历</button></div><div id="calendarStats" class="calendar-stats" aria-live="polite"></div>
-<div id="monthView" class="calendar-card"><div class="month-tools"><button id="prevMonth" class="round" aria-label="上个月">←</button><strong id="monthLabel"></strong><button id="nextMonth" class="round" aria-label="下个月">→</button></div><div class="weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="monthGrid" class="month-grid"></div></div>
-<div id="yearView" class="calendar-card calendar-year" hidden><div class="month-tools"><button id="prevYear" class="round" aria-label="上一年">←</button><strong id="yearLabel"></strong><button id="nextYear" class="round" aria-label="下一年">→</button></div><div id="yearGrid" class="year-overview"></div></div>
-<div class="calendar-legend"><span class="legend-chip"></span>有日记的日子 <span class="legend-quiet">点击日期阅读；点击年历中的月份切换到月历</span></div><div id="dayResults"></div></section>
-<section id="notes" class="view"><div class="page-heading"><span class="eyebrow">LITTLE THINGS TO REMEMBER</span><h1>字里行间的事<span class="heading-star">✳</span></h1><p>从手写日记中整理出的计划与提醒，保留当时的状态。</p></div><div class="summary-grid"><div><strong id="totalEntries">0</strong><span>篇日记</span></div><div><strong id="totalDays">0</strong><span>个日子</span></div><div><strong id="totalTasks">0</strong><span>件提到的事</span></div></div><div class="section-header"><div><span class="eyebrow">FROM THE PAGES</span><h2>日记中的待办</h2></div></div><div id="tasksList" class="task-list"></div><aside class="notice">这些事项来自历史日记，并不是当前日程提醒。完成情况只按当时纸页的明确标记记录，未标注的不代表尚未完成。</aside></section>
-</main>
-<footer class="footer"><span>leaves. <span class="tiny">© a handwritten life</span></span><span>made of little moments ✳</span></footer>
+<main>
+<section class="view active" id="home">
+<div class="home-intro"><div><p class="overline">A COLLECTION OF LITTLE DAYS · EST. 2024</p><h1>最近的日记</h1><p class="subtle">一页一页，留住平凡的日子。</p></div><div id="homeCount" class="count"></div></div>
+<div id="recentCards" class="cards"></div>
+<div class="center-more"><a href="#archive" data-nav="archive">翻看时光的目录 <span aria-hidden="true">↗</span></a></div>
+</section>
+<section class="view" id="archive">
+<div class="section-intro"><a class="back-link" data-nav="home" href="#home">← 返回首页</a><p class="overline">ALL THE PAGES</p><h1>时光的目录</h1><p class="subtle">从最近的一页，慢慢往回翻。</p></div>
+<div class="archive-filters">
+<label class="inline-search"><span aria-hidden="true">⌕</span><input id="archiveQuery" type="search" placeholder="搜索日记内容…" autocomplete="off"></label>
+<select id="yearFilter" aria-label="按年份筛选"><option value="">所有年份</option></select>
+<select id="sortOrder" aria-label="排序方式">
+<option value="date-desc">时间：新 → 旧</option><option value="date-asc">时间：旧 → 新</option>
+<option value="length-desc">字数：多 → 少</option><option value="length-asc">字数：少 → 多</option>
+</select>
 </div>
-<nav class="mobile-nav" aria-label="页面导航"><button data-nav="home" class="active"><span>⌂</span>首页</button><button data-nav="archive"><span>▤</span>归档</button><button data-nav="calendar"><span>▦</span>日历</button><button data-nav="notes"><span>✳</span>随记</button></nav>
-<dialog id="entryDialog" class="reader-dialog" aria-label="翻阅手写日记"><div class="reader-shell">
-<div class="reader-toolbar"><span class="reader-brand">✳ leaves. <small>HANDWRITTEN JOURNAL</small></span><div class="reader-toolbar-actions"><button id="openTranscript" type="button" class="reader-text-toggle" aria-expanded="false" aria-controls="transcriptPanel">文字转录 / 校对 ✎</button><button id="closeDialog" class="reader-close" type="button" aria-label="关闭日记">×</button></div></div>
-<div class="reader-head"><div><span class="eyebrow">ONE SCAN, ONE PAGE</span><h2 id="readerHeading">翻阅我的日子</h2></div><span id="readerCounter" class="reader-counter"></span></div>
-<div id="readerBook" class="reader-photo-stage" tabindex="0" aria-label="真实日记纸页；左右滑动或方向键翻页"><div class="reader-sheet" id="readerSheet"><img id="readerPhoto" alt="手写日记纸页" draggable="false"></div></div>
-<div class="reader-controls"><button id="readerPrev" type="button" class="reader-arrow" aria-label="上一张纸页">← <span>上一页</span></button><div class="reader-position"><span id="readerDate"></span><span class="reader-help">一张扫描照片就是一页 · 可左右滑动</span></div><button id="readerNext" type="button" class="reader-arrow" aria-label="下一张纸页"><span>下一页</span> →</button></div>
-<aside id="transcriptPanel" class="transcript-panel" aria-label="文字转录和人工校对" hidden><div class="transcript-bar"><strong>日记文字</strong><button id="closeTranscript" aria-label="收起转录文字" type="button">×</button></div>
-<div id="transcriptList" class="transcript-list"></div>
-<form id="correctionForm" class="correction-form" hidden><p class="eyebrow" id="correctionDate"></p><h3>校对这一篇</h3><input id="correctionId" type="hidden"><label>日记标题<input id="correctionTitle" type="text" maxlength="120" required></label><label>出现的人物（使用中文逗号分隔）<input id="correctionPeople" type="text" placeholder="如：杨思境、苏老师"></label><label>日记文字<textarea id="correctionText" rows="12" required></textarea></label><p class="correction-note">保存后立即在当前浏览器生效。改动只保存在此设备；如需同步到所有设备，请导出校对文件交给我更新仓库。</p><div class="correction-actions"><button type="button" id="cancelCorrection">取消</button><button type="submit" class="save-correction">保存在本机</button></div></form>
-<div id="correctionExport" class="correction-export"><p id="correctionStatus">可以逐篇核对手写原稿与识别文字。</p><button id="exportCorrections" type="button">导出校对文件 ↓</button><button id="copyCorrections" type="button">复制校对内容</button></div></aside>
-</div></dialog>
-<div class="toast" id="toast" role="status"></div><script src="./archive.js?v=5" type="module"></script>
-</body></html>
+<div class="list-caption"><span id="archiveCount">全部日记</span><span id="sortHint">最近的日记在上面</span></div>
+<div id="timeline" class="timeline"></div>
+</section>
+<section class="view" id="calendar">
+<div class="calendar-intro"><div><p class="overline">THE DAYS I WROTE</p><h1>日历</h1></div><div class="calendar-toggle" role="group" aria-label="日历显示模式"><button id="monthMode" class="active" type="button" aria-pressed="true">月历</button><button id="yearMode" type="button" aria-pressed="false">年历</button></div></div>
+<div class="calendar-meta" id="calendarMeta" aria-live="polite"></div>
+<div class="calendar-container">
+<section id="monthCalendar" class="month-calendar">
+<div class="calendar-toolbar"><button class="calendar-arrow" id="prevMonth" type="button" aria-label="上个月">←</button><h2 id="monthLabel"></h2><button class="calendar-arrow" id="nextMonth" type="button" aria-label="下个月">→</button></div>
+<div class="weekday-row"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="monthGrid" class="day-grid"></div>
+</section>
+<section id="yearCalendar" class="year-calendar" hidden>
+<div class="calendar-toolbar"><button class="calendar-arrow" id="prevYear" type="button" aria-label="上一年">←</button><h2 id="yearLabel"></h2><button class="calendar-arrow" id="nextYear" type="button" aria-label="下一年">→</button></div>
+<div class="mini-months" id="miniMonths"></div></section>
+</div>
+<div class="calendar-legend"><i></i> 有日记的日子 <span>点击标记直接阅读</span></div>
+</section>
+</main>
+<footer class="site-footer"><span>leaves. <small>© a handwritten life</small></span><span id="status">正在读取日记…</span></footer>
+</div>
+<nav class="mobile-nav" aria-label="移动端导航"><a href="#home" data-nav="home" class="active"><b>⌂</b>首页</a><a href="#archive" data-nav="archive"><b>▤</b>归档</a><a href="#calendar" data-nav="calendar"><b>▦</b>日历</a></nav>
+<script type="module" src="./site.js?v=6"></script>
+</body>
+</html>
