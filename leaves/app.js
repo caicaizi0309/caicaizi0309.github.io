@@ -495,6 +495,7 @@ async function syncCloud(notify = false) {
           $('#syncStatus').textContent = `正在上传 ${entry.date}…`;
           entry.cloudSha = await cloud.upload(entry);
           entry.syncState = 'synced';
+          entry.uploadedAt = Date.now();
           await putEntry(entry);
         }
       }
@@ -509,10 +510,13 @@ async function syncCloud(notify = false) {
       }
       const cloudIds = new Set(files.map(x => x.id));
       // Propagate remote deletions only after a complete successful listing/read.
-      for (const entry of state.entries) if (entry.syncState === 'synced' && !cloudIds.has(entry.id)) await removeEntry(entry.id);
+      for (const entry of state.entries) {
+        // Give a just-acknowledged write time to reach GitHub's read caches.
+        if (entry.syncState === 'synced' && !cloudIds.has(entry.id) && Date.now() - (entry.uploadedAt || 0) > 300000) await removeEntry(entry.id);
+      }
       state.entries = await getEntries();
       const pending = state.entries.filter(x => x.syncState !== 'synced').length;
-      $('#syncStatus').textContent = pending ? `${pending} 篇仅在本机 · 连接上传后同步` : `已同步 GitHub · ${files.length} 篇日记`;
+      $('#syncStatus').textContent = pending ? `${pending} 篇仅在本机 · 连接上传后同步` : `已同步 GitHub · ${state.entries.length} 篇日记`;
       if (notify) showToast(pending ? '还有本机日记待上传，请连接 GitHub' : '同步完成，其他设备可读取');
     } catch (error) {
       $('#syncStatus').textContent = error.message;
