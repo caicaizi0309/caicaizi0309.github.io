@@ -1,3 +1,5 @@
+import { GitHubJournal, getToken, saveToken, clearToken, validateEntry, blobFromDataURL } from './github-sync.mjs';
+const cloud = new GitHubJournal();
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -10,13 +12,17 @@ const moodMeta = {
 
 const state = {
   entries: [],
-  calendarDate: new Date(),
+  calendarDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   selectedDate: null,
   editingImage: null,
   originalImage: null,
   activeEntryId: null,
   year: new Date().getFullYear(),
-  ocrWorker: null
+  ocrWorker: null,
+  syncPromise: null,
+  lastSync: 0,
+  editorGeneration: 0,
+  ocrBusy: false
 };
 
 const dateKey = date => {
@@ -99,6 +105,10 @@ function entryRow(entry) {
   const excerpt = entry.text?.trim().replace(/\s+/g, " ") || "一页手写日记";
   button.innerHTML = `<img alt="" src="${imageUrl}"><span><b>${formatDate(entry.date)}</b><small>${escapeHTML(excerpt)}</small></span><i class="mood-dot" style="background:${moodMeta[entry.mood]?.color || moodMeta.neutral.color}"></i>`;
   $("img", button).addEventListener("load", () => URL.revokeObjectURL(imageUrl), { once: true });
+  const status = document.createElement('small');
+  status.className = 'sync-label';
+  status.textContent = entry.syncState === 'synced' ? '已同步到 GitHub' : '仅在本机 · 待上传';
+  $('span', button).append(status);
   button.addEventListener("click", () => openEntry(entry.id));
   return button;
 }
@@ -227,6 +237,9 @@ async function handleImageFile(file) {
   if (!file) return;
   if (!file.type.startsWith("image/")) return showToast("请选择一张照片");
   state.originalImage = file;
+  state.editingImage = null;
+  state.editorGeneration++;
+  $('input[name="mood"][value="neutral"]').checked = true;
   $("#entryDate").value = localToday();
   $("#ocrText").value = ""; $("#peopleText").value = "";
   $("#editorDialog").showModal();
@@ -314,14 +327,20 @@ async function loadTesseract() {
 }
 
 async function runOCR() {
-  if (!state.editingImage) return;
+  if (!state.editingImage || state.ocrBusy) return;
+  state.ocrBusy = true;
+  const generation = state.editorGeneration;
+  const image = state.editingImage;
+  $('#saveEntry').disabled = true;
+  $('#retryOcr').disabled = true;
   setScanMessage("正在辨认你的字迹…", true);
   try {
     const Tesseract = await loadTesseract();
     if (!state.ocrWorker) state.ocrWorker = await Tesseract.createWorker("chi_sim+eng", 1, { logger: msg => {
       if (msg.status === "recognizing text") setScanMessage(`正在识别文字 ${Math.round((msg.progress || 0) * 100)}%`, true);
     }});
-    const result = await state.ocrWorker.recognize(state.editingImage);
+    const result = await state.ocrWorker.recognize(image);
+    if (generation !== state.editorGeneration) return;
     const text = cleanOCRText(result.data.text);
     $("#ocrText").value = text;
     const mood = analyzeMood(text);
@@ -331,6 +350,10 @@ async function runOCR() {
     showToast(text ? "文字识别完成，可以修改" : "没有认出文字，可以手动输入");
   } catch (error) {
     console.error(error); setScanMessage("", false); showToast("文字识别未完成，请联网后重试或手动输入");
+  } finally {
+    state.ocrBusy = false;
+    $('#saveEntry').disabled = false;
+    $('#retryOcr').disabled = false;
   }
 }
 
@@ -353,6 +376,7 @@ function bindEditor() {
     $("#editorDialog").close();
     state.editingImage = null;
     state.originalImage = null;
+    state.editorGeneration++;
   };
   $("#editorForm").addEventListener("submit", async event => {
     event.preventDefault();
@@ -362,10 +386,21 @@ function bindEditor() {
       id: crypto.randomUUID(), date: $("#entryDate").value, mood,
       text: $("#ocrText").value.trim(),
       people: $("#peopleText").value.split(/[，,、]/).map(x => x.trim()).filter(Boolean),
-      image: state.editingImage, createdAt: Date.now(), updatedAt: Date.now()
+      image: state.editingImage, createdAt: Date.now(), updatedAt: Date.now(), syncState: 'pending'
     };
-    await putEntry(entry); state.entries.push(entry); $("#editorDialog").close(); state.editingImage = null; state.originalImage = null;
-    renderRecent(); showToast("这一页已经收好了");
+    $('#saveEntry').disabled = true;
+    try {
+      await putEntry(entry); state.entries.push(entry); $("#editorDialog").close(); state.editingImage = null; state.originalImage = null;
+      state.editorGeneration++;
+      renderAll();
+      if (getToken()) { showToast('已留本机副本，正在上传 GitHub…'); await syncCloud(true); }
+      else {
+        showToast('照片已留在本机；连接 GitHub 后才会上传');
+        $('#syncStatus').textContent = '有日记待上传，请连接 GitHub';
+        $('#settingsDialog').showModal();
+      }
+    } catch { showToast('本机保存失败，照片仍在编辑器里，请不要关闭'); }
+    finally { $('#saveEntry').disabled = false; }
   });
 }
 
@@ -382,8 +417,20 @@ function openEntry(id) {
 function bindDialogs() {
   $("#closeEntry").onclick = () => $("#entryDialog").close();
   $("#deleteEntry").onclick = async () => {
-    if (!confirm("确定删除这一页吗？这个操作不能撤销。")) return;
-    await removeEntry(state.activeEntryId); state.entries = state.entries.filter(x => x.id !== state.activeEntryId); $("#entryDialog").close(); renderAll(); showToast("这一页已删除");
+    const entry = state.entries.find(x => x.id === state.activeEntryId);
+    if (!entry) return;
+    if (entry.syncState === 'synced' && !getToken()) return showToast('请先在「更多」连接 GitHub 才能删除云端日记');
+    if (!confirm('删除这一页并同步到其他设备？GitHub 提交历史仍可能保留旧版本。')) return;
+    $('#deleteEntry').disabled = true;
+    try {
+      if (state.syncPromise) await state.syncPromise;
+      await withCloudLock(async () => {
+        if (getToken()) await cloud.remove(entry);
+        await removeEntry(entry.id);
+      });
+      state.entries = await getEntries(); $('#entryDialog').close(); renderAll(); showToast('这一页已删除');
+    } catch (error) { showToast(error.message); }
+    finally { $('#deleteEntry').disabled = false; }
   };
   const openSettings = () => $("#settingsDialog").showModal();
   $("#openSettings").onclick = $("#navSettings").onclick = openSettings;
@@ -395,7 +442,7 @@ function bindDialogs() {
 }
 
 async function blobToDataURL(blob) { return new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); }); }
-async function dataURLToBlob(value) { return (await fetch(value)).blob(); }
+async function dataURLToBlob(value) { return blobFromDataURL(value); }
 
 function bindBackup() {
   $("#exportData").onclick = async () => {
@@ -410,22 +457,106 @@ function bindBackup() {
     try {
       const backup = JSON.parse(await file.text());
       if (!Array.isArray(backup.entries)) throw new Error("invalid");
-      for (const raw of backup.entries) { const entry = { ...raw, image: await dataURLToBlob(raw.image) }; await putEntry(entry); }
-      state.entries = await getEntries(); renderAll(); showToast(`已导入 ${backup.entries.length} 篇日记`);
+      const existing = new Set(state.entries.map(x => x.id));
+      const imported = backup.entries.filter(raw => !existing.has(raw.id)).map(raw => ({ ...validateEntry(raw), image: blobFromDataURL(raw.image), syncState: 'pending' }));
+      for (const entry of imported) await putEntry(entry);
+      state.entries = await getEntries(); renderAll(); showToast(`已导入 ${imported.length} 篇新日记`);
+      await syncCloud();
     } catch { showToast("这个备份文件无法读取"); }
     event.target.value = "";
   };
 }
 
 function escapeHTML(value) { const div = document.createElement("div"); div.textContent = value; return div.innerHTML; }
-function renderAll() { renderRecent(); renderCalendar(); renderInsights(); }
+function renderAll() { renderRecent(); renderCalendar(); renderYear(); renderInsights(); }
+
+function withCloudLock(action) {
+  return navigator.locks ? navigator.locks.request('rijibu-github-sync', action) : action();
+}
+function updateConnectionUI() {
+  const connected = Boolean(getToken());
+  $('#connectShortcut').hidden = connected;
+  $('#disconnectGithub').hidden = !connected;
+  $('#connectionStatus').textContent = connected ? '已配置本机上传凭证。保存后将自动同步。' : '可以读取云端日记；上传需要在这台设备连接一次。';
+}
+async function syncCloud(notify = false) {
+  if (state.syncPromise) {
+    await state.syncPromise;
+    if (notify) return syncCloud(true);
+    return;
+  }
+  state.syncPromise = withCloudLock(async () => {
+    $('#syncNow').disabled = true;
+    $('#syncStatus').textContent = '正在同步 GitHub…';
+    try {
+      state.entries = await getEntries();
+      if (getToken()) {
+        for (const entry of state.entries.filter(x => x.syncState !== 'synced')) {
+          $('#syncStatus').textContent = `正在上传 ${entry.date}…`;
+          entry.cloudSha = await cloud.upload(entry);
+          entry.syncState = 'synced';
+          await putEntry(entry);
+        }
+      }
+      const files = await cloud.list();
+      const local = new Map(state.entries.map(x => [x.id, x]));
+      for (const file of files) {
+        const cached = local.get(file.id);
+        if (cached && cached.syncState !== 'synced') continue;
+        if (cached?.cloudSha === file.sha) continue;
+        const entry = await cloud.read(file);
+        await putEntry(entry);
+      }
+      const cloudIds = new Set(files.map(x => x.id));
+      // Propagate remote deletions only after a complete successful listing/read.
+      for (const entry of state.entries) if (entry.syncState === 'synced' && !cloudIds.has(entry.id)) await removeEntry(entry.id);
+      state.entries = await getEntries();
+      const pending = state.entries.filter(x => x.syncState !== 'synced').length;
+      $('#syncStatus').textContent = pending ? `${pending} 篇仅在本机 · 连接上传后同步` : `已同步 GitHub · ${files.length} 篇日记`;
+      if (notify) showToast(pending ? '还有本机日记待上传，请连接 GitHub' : '同步完成，其他设备可读取');
+    } catch (error) {
+      $('#syncStatus').textContent = error.message;
+      if (notify) showToast(error.message);
+      state.entries = await getEntries().catch(() => state.entries);
+    } finally {
+      state.lastSync = Date.now();
+      renderAll(); updateConnectionUI(); $('#syncNow').disabled = false;
+    }
+  });
+  try { await state.syncPromise; } finally { state.syncPromise = null; }
+}
+function bindCloud() {
+  updateConnectionUI();
+  $('#syncNow').onclick = () => syncCloud(true);
+  $('#connectShortcut').onclick = () => $('#settingsDialog').showModal();
+  $('#connectGithub').onclick = async () => {
+    const input = $('#githubToken');
+    const token = input.value.trim();
+    if (!token) return showToast('请先填写 GitHub 上传凭证');
+    $('#connectGithub').disabled = true;
+    $('#connectionStatus').textContent = '正在验证仓库写入权限…';
+    try {
+      await cloud.verifyToken(token);
+      saveToken(token, $('#rememberToken').checked);
+      input.value = '';
+      updateConnectionUI();
+      await syncCloud(true);
+    } catch (error) { $('#connectionStatus').textContent = error.message; }
+    finally { $('#connectGithub').disabled = false; }
+  };
+  $('#disconnectGithub').onclick = () => { clearToken(); $('#githubToken').value = ''; updateConnectionUI(); showToast('本机上传凭证已移除，日记仍保留在 GitHub'); };
+  window.addEventListener('online', () => syncCloud());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - state.lastSync > 15000) syncCloud(); });
+  setInterval(() => { if (!document.hidden && Date.now() - state.lastSync > (getToken() ? 45000 : 120000)) syncCloud(); }, 15000);
+}
 
 async function init() {
   $("#todayLabel").textContent = new Intl.DateTimeFormat("zh-CN", { year:"numeric", month:"long", day:"numeric", weekday:"long" }).format(new Date());
-  bindNavigation(); bindCapture(); bindEditor(); bindDialogs(); bindBackup();
+  bindNavigation(); bindCapture(); bindEditor(); bindDialogs(); bindBackup(); bindCloud();
   try { state.entries = await getEntries(); } catch (error) { console.error(error); showToast("浏览器存储暂不可用"); }
   renderAll();
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./sw.js").catch(console.error);
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./sw.js", { updateViaCache: 'none' }).catch(console.error);
+  syncCloud();
 }
 
 init();

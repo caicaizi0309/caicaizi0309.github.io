@@ -8,7 +8,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=github-2" />
     <title>日记簿 · 手写生活档案</title>
   </head>
   <body>
@@ -25,6 +25,7 @@
     </header>
 
     <main>
+      <div class="sync-strip"><span id="syncStatus" role="status">正在读取 GitHub 日记…</span><button id="syncNow" class="text-button">同步</button><button id="connectShortcut" class="text-button">连接上传</button></div>
       <section class="view active" id="todayView" data-view="today">
         <div class="hero">
           <p class="eyebrow" id="todayLabel"></p>
@@ -129,7 +130,7 @@
           <label>识别出的文字<textarea id="ocrText" rows="10" placeholder="识别结果会出现在这里。你可以直接修改。"></textarea></label>
           <label>这篇里出现的人 <input type="text" id="peopleText" placeholder="用逗号分开，例如：妈妈，小陈" /></label>
           <div class="ocr-actions"><button type="button" class="secondary-button" id="retryCrop">重新裁剪</button><button type="button" class="secondary-button" id="retryOcr">重新识别文字</button></div>
-          <p class="privacy-note">照片与文字默认只保存在这台设备中。</p>
+          <p class="privacy-note">保存后同步到 GitHub，手机与电脑共享。上传成功前会保留本机副本。</p>
         </div>
       </form>
     </dialog>
@@ -146,15 +147,23 @@
       <div class="dialog-shell">
         <div class="dialog-header"><button class="text-button" id="closeSettings">完成</button><h2>保存与备份</h2><span></span></div>
         <div class="settings-body">
-          <section><p class="eyebrow">ON THIS DEVICE</p><h3>你的日记保存在当前浏览器</h3><p>导出一个备份文件，可以迁移到另一台手机或长期保存。</p><div class="button-row"><button class="secondary-button" id="exportData">导出备份</button><button class="secondary-button" id="importData">导入备份</button><input type="file" id="importInput" accept="application/json" hidden /></div></section>
-          <section><p class="eyebrow">CLOUD SYNC</p><h3>云端同步尚未连接</h3><p>正式使用建议接入 Supabase Storage；它能安全保存图片与文字，也适合 GitHub Pages。网页里直接保存 GitHub Token 会有泄露风险。</p><span class="status-chip">本地模式</span></section>
-          <section><p class="eyebrow">PRIVACY</p><h3>关于“隐藏入口”</h3><p>难猜的链接只能防止偶然发现，不等于密码保护。部署后请避免被搜索引擎收录；真正私密的日记建议再加登录。</p></section>
+          <section><p class="eyebrow">GITHUB SYNC</p><h3>手机写，电脑看</h3><p>照片、文字、日期和心情一起存入你的 GitHub 仓库。电脑端无需配置，打开即可读取；需要上传的设备连接一次即可。</p>
+            <p id="connectionStatus" role="status">当前设备尚未配置上传凭证。</p>
+            <label class="token-field">GitHub 上传凭证<input id="githubToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" /></label>
+            <label class="remember-token"><input id="rememberToken" type="checkbox" /> 在这台私人设备记住凭证（同域页面也可能访问）</label>
+            <div class="button-row"><button class="secondary-button" id="connectGithub">连接并同步本机日记</button><button class="text-button" id="disconnectGithub">移除本机凭证</button></div>
+            <details class="connection-help"><summary>第一次连接：如何获取上传凭证</summary>
+              <ol><li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 凭证页面</a>，创建 Fine-grained token。</li><li>Repository access 选择 Only select repositories，只勾选 <b>caicaizi0309.github.io</b>。</li><li>Repository permissions 中把 <b>Contents</b> 设置为 <b>Read and write</b>，选择有效期并生成。</li><li>复制到上面的输入框，点“连接并同步本机日记”。凭证不要写进仓库或发到聊天里。</li></ol>
+            </details>
+            <p>日记存入公开仓库，知道地址的人能读取；删除后 Git 历史仍可能保留旧版本。</p>
+          </section>
+          <section><p class="eyebrow">BACKUP</p><h3>再留一份备份</h3><p>断网时先保存在本机，联网且已连接上传后自动补传。旧版本保存在这台设备里的日记也可一起同步。</p><div class="button-row"><button class="secondary-button" id="exportData">导出备份</button><button class="secondary-button" id="importData">导入备份</button><input type="file" id="importInput" accept="application/json" hidden /></div></section>
         </div>
       </div>
     </dialog>
 
     <div class="toast" id="toast" role="status"></div>
-    <script src="./app.js" type="module"></script>
+    <script src="./app.js?v=github-2" type="module"></script>
   </body>
 </html>
 

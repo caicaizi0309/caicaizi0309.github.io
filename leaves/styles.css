@@ -18,6 +18,18 @@
   background: var(--paper);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sync-strip { display:flex; gap:6px; align-items:center; padding:12px 22px 0; font:12px/1.5 system-ui; color:var(--muted); }
+.sync-strip > span { flex:1; overflow-wrap:anywhere; }
+.sync-strip button { flex-shrink:0; }
+.token-field { display:block; font-size:12px; }
+.token-field input { display:block; width:100%; padding:12px; margin:8px 0 12px; border:1px solid var(--line); border-radius:8px; background:#fff9; }
+.remember-token { display:block; font-size:12px; color:var(--muted); margin-bottom:16px; }
+.connection-help { margin-top:18px; font-size:13px; line-height:1.9; overflow-wrap:anywhere; }
+.connection-help summary { cursor:pointer; color:var(--green); }
+.connection-help ol { padding-left:20px; }
+.entry-row .sync-label { margin-top:6px; font-size:10px; color:var(--terracotta); }
+button:disabled { opacity:.5; cursor:wait; }
 html { min-height: 100%; background: var(--paper); }
 body { margin: 0; min-height: 100vh; padding-bottom: calc(88px + env(safe-area-inset-bottom)); background: linear-gradient(160deg, #f8f4ec 0%, var(--paper) 45%, #efe7db 100%); }
 button, input, textarea { font: inherit; color: inherit; }
