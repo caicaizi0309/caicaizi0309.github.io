@@ -40,7 +40,8 @@
 .profile-links a:hover{color:#263833;background:rgba(38,56,51,.065);transform:translateY(-1px)}
 .profile-links a:focus-visible{outline:2px solid #285d50;outline-offset:2px}
 .profile-links svg{display:block;width:20px;height:20px;fill:currentColor}
-.profile-links .github-link svg{width:19px;height:19px;transform:translateY(-.5px)}
+.profile-links .github-link{position:relative}
+.profile-links .github-link svg{position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(-50%,-50%) translate(1px,1.25px)}
 .entry+.entry{margin-top:24px}
 #projects{grid-template-columns:minmax(0,1fr)}
 #projects .projects-grid{align-items:start}
