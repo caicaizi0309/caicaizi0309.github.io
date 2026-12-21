@@ -8,7 +8,7 @@
 <title>Leaves · 日记档案</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./site.css?v=7">
+<link rel="stylesheet" href="./site.css?v=8">
 </head>
 <body>
 <div class="shell">
@@ -28,7 +28,7 @@
 </section>
 <main>
 <section class="view active" id="home">
-<div class="home-intro"><div><p class="overline">A COLLECTION OF LITTLE DAYS · EST. 2024</p><h1>最近的日记</h1><p class="subtle">一页一页，留住平凡的日子。</p></div><div id="homeCount" class="count"></div></div>
+<div class="home-intro"><div><h1>最近的日记</h1></div><div id="homeCount" class="count"></div></div>
 <div id="recentCards" class="cards"></div>
 <div class="center-more"><a href="#archive" data-nav="archive">翻看时光的目录 <span aria-hidden="true">↗</span></a></div>
 </section>
@@ -46,14 +46,14 @@
 <div id="timeline" class="timeline"></div>
 </section>
 <section class="view" id="calendar">
-<div class="calendar-intro"><div><p class="overline">THE DAYS I WROTE</p><h1>日历</h1></div><div class="calendar-toggle" role="group" aria-label="日历显示模式"><button id="monthMode" class="active" type="button" aria-pressed="true">月历</button><button id="yearMode" type="button" aria-pressed="false">年历</button></div></div>
+<div class="calendar-intro"><div><p class="overline">THE DAYS I WROTE</p><h1>日历</h1></div><div class="calendar-toggle" role="group" aria-label="日历显示模式"><button id="monthMode" type="button" aria-pressed="false">月历</button><button id="yearMode" class="active" type="button" aria-pressed="true">年历</button></div></div>
 <div class="calendar-meta" id="calendarMeta" aria-live="polite"></div>
 <div class="calendar-container">
-<section id="monthCalendar" class="month-calendar">
+<section id="monthCalendar" class="month-calendar" hidden>
 <div class="calendar-toolbar"><button class="calendar-arrow" id="prevMonth" type="button" aria-label="上个月">←</button><h2 id="monthLabel"></h2><button class="calendar-arrow" id="nextMonth" type="button" aria-label="下个月">→</button></div>
 <div class="weekday-row"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="monthGrid" class="day-grid"></div>
 </section>
-<section id="yearCalendar" class="year-calendar" hidden>
+<section id="yearCalendar" class="year-calendar">
 <div class="calendar-toolbar"><button class="calendar-arrow" id="prevYear" type="button" aria-label="上一年">←</button><h2 id="yearLabel"></h2><button class="calendar-arrow" id="nextYear" type="button" aria-label="下一年">→</button></div>
 <div class="mini-months" id="miniMonths"></div></section>
 </div>
@@ -63,6 +63,6 @@
 <footer class="site-footer"><span>leaves. <small>© a handwritten life</small></span><span id="status">正在读取日记…</span></footer>
 </div>
 <nav class="mobile-nav" aria-label="移动端导航"><a href="#home" data-nav="home" class="active"><b>⌂</b>首页</a><a href="#archive" data-nav="archive"><b>▤</b>归档</a><a href="#calendar" data-nav="calendar"><b>▦</b>日历</a></nav>
-<script type="module" src="./site.js?v=7"></script>
+<script type="module" src="./site.js?v=8"></script>
 </body>
 </html>

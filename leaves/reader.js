@@ -5,15 +5,21 @@ const storageKey='leaves.corrections.v1';
 const state={entries:[],pages:[],index:0,zoom:1,corrections:{},editingId:null,from:'archive'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric'}).format(new Date(d+'T12:00:00'));
+const countWords=text=>String(text||'').match(/[一-鿿]|[A-Za-z]+|[0-9]+/g)?.length||0;
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3000)}
 function readLocal(){try{const data=JSON.parse(localStorage.getItem(storageKey)||'{}');return data&&typeof data==='object'&&!Array.isArray(data)?data:{}}catch{return {}}}
 function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify(state.corrections));return true}catch{return false}}
 function applyLocal(){
+ let reconciled=false;
  for(const e of state.entries){const c=state.corrections[e.id];if(!c)continue;
+  const same=typeof c.title==='string'&&c.title===e.title&&typeof c.text==='string'&&c.text===e.text&&
+    Array.isArray(c.people)&&JSON.stringify(c.people)===JSON.stringify(e.people||[]);
+  if(same){delete state.corrections[e.id];reconciled=true;continue}
   if(typeof c.title==='string')e.title=c.title;
   if(typeof c.text==='string')e.text=c.text;
   if(Array.isArray(c.people))e.people=c.people;
  }
+ if(reconciled)saveLocal();
 }
 function buildPages(){
  const map=new Map();
@@ -51,6 +57,7 @@ function render(){
  const page=current();if(!page)return;
  $('#pageCounter').textContent=(state.index+1)+' / '+state.pages.length+' 页';
  $('#scanDate').textContent=formatPageDate(page);
+ $('#scanWordCount').textContent='关联日记 '+page.entries.reduce((n,e)=>n+countWords(e.text),0)+' 字';
  $('#paginationDate').textContent=formatPageDate(page);
  $('#prevPage').disabled=state.index===0;
  $('#nextPage').disabled=state.index===state.pages.length-1;
@@ -83,7 +90,7 @@ function renderTranscript(){
     item.append(control);form.append(item);refs[key]=control;
    }
    const note=document.createElement('p');note.className='local-hint';
-   note.textContent='修改会保存到此浏览器，不会直接写入公开仓库。导出校对 JSON 交给我后，可以统一更新所有设备。';form.append(note);
+   note.textContent='修改先保存在这台设备。导出 JSON 后发给 ChatGPT，或放入桌面\\1 文件夹，让我同步到 GitHub。';form.append(note);
    const actions=document.createElement('div');actions.className='edit-actions';
    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取消';
    cancel.onclick=()=>{state.editingId=null;renderTranscript()};
@@ -93,7 +100,7 @@ function renderTranscript(){
    section.append(form);
   }else{
    const top=document.createElement('div');top.className='entry-topline';
-   const time=document.createElement('time');time.textContent=fmt(entry.date);top.append(time);
+   const time=document.createElement('time');time.textContent=fmt(entry.date)+' · '+countWords(entry.text)+' 字';top.append(time);
    const edit=document.createElement('button');edit.className='edit-entry';edit.type='button';edit.textContent='修改文字 ✎';
    edit.onclick=()=>{state.editingId=entry.id;renderTranscript();const form=$('#entry-'+entry.id+' form');if(form)form.querySelector('textarea').focus({preventScroll:true})};
    top.append(edit);section.append(top);

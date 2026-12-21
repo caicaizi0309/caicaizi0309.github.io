@@ -83,3 +83,8 @@ html,body.reader-body{height:100%;margin:0;background:var(--paper)}.reader-body{
  .scan-paper .scan-sheet{padding:6px 8px 14px}
 }
 @media(max-width:430px){.scan-paper{height:62dvh;min-height:300px}}
+
+/* v8: word count for each scanned page's associated entries */
+.scan-meta{display:flex;align-items:center;gap:11px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.scan-wordcount{color:var(--green);font-size:11px}
+@media(max-width:430px){.scan-meta{gap:5px}.scan-wordcount{font-size:10px}}

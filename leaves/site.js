@@ -1,11 +1,12 @@
 // Leaves v6: browsing and calendar only. All journal authoring happens offline.
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
-const state={entries:[],month:new Date(),year:new Date().getFullYear(),mode:'month'};
+const state={entries:[],month:new Date(),year:new Date().getFullYear(),mode:'year'};
 const dataURL='../journal-data/index.json',imageBase='../journal-images/';
 const fmt=date=>new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric'}).format(new Date(date+'T12:00:00'));
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const countWords=text=>String(text||'').match(/[一-鿿]|[A-Za-z]+|[0-9]+/g)?.length||0;
 const latest=()=>[...state.entries].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 const short=(s,n=120)=>String(s||'').length>n?String(s).slice(0,n)+'…':String(s||'');
 const match=(e,q)=>[e.title,e.date,e.text,...(e.people||[])].join(' ').toLowerCase().includes(q);
@@ -14,13 +15,13 @@ function getView(){const v=location.hash.replace('#','');return ['home','archive
 function nav(){
  const view=getView();$$('.view').forEach(v=>v.classList.toggle('active',v.id===view));
  $$('[data-nav]').forEach(v=>{v.classList.toggle('active',v.dataset.nav===view);if(v.tagName==='A'&&v.closest('nav'))v.setAttribute('aria-current',v.dataset.nav===view?'page':'false')});
- if(view==='archive')renderArchive();if(view==='calendar')renderCalendar();
+ if(view==='archive')renderArchive();if(view==='calendar')switchCalendar('year');
  $('#searchPanel').hidden=true;$('#openSearch').setAttribute('aria-expanded','false');
  window.scrollTo({top:0,behavior:'instant'});
 }
 function card(e){
  const b=document.createElement('button');b.className='entry-card';b.type='button';
- b.innerHTML='<img src="'+esc(imageBase+(e.pages?.[0]||''))+'" loading="lazy" alt="手写日记纸页"><div class="entry-card-body"><time>'+esc(fmt(e.date))+'</time><h3>'+esc(e.title)+'</h3><p>'+esc(short(e.text,90))+'</p><span class="open-more">阅读这一页 ↗</span></div>';
+ b.innerHTML='<div class="entry-card-body"><time>'+esc(fmt(e.date))+' · '+countWords(e.text)+' 字</time><h3>'+esc(e.title)+'</h3><p>'+esc(short(e.text,90))+'</p><span class="open-more">阅读这一页 ↗</span></div>';
  b.onclick=()=>goReader(e.id,'home');return b;
 }
 function renderHome(){
@@ -36,7 +37,7 @@ function renderArchive(){
  rows.sort((a,b)=>{
   if(sort==='date-asc')return -dateOrder(a,b);
   if(sort.startsWith('length')){
-   const aLength=(a.text||'').replace(/\s/g,'').length,bLength=(b.text||'').replace(/\s/g,'').length;
+   const aLength=countWords(a.text),bLength=countWords(b.text);
    return (aLength-bLength)*(sort==='length-asc'?1:-1)||dateOrder(a,b);
   }
   return dateOrder(a,b);
@@ -46,7 +47,7 @@ function renderArchive(){
  const list=$('#timeline');list.replaceChildren();
  for(const e of rows){
   const b=document.createElement('button');b.className='timeline-item';b.type='button';
-  b.innerHTML='<img loading="lazy" src="'+esc(imageBase+(e.pages?.[0]||''))+'" alt=""><div class="timeline-copy"><time class="time-label">'+esc(fmt(e.date))+'</time><h3>'+esc(e.title)+'</h3><p>'+esc(short(e.text,150))+'</p><span class="open-more">翻开这页 ↗</span></div>';
+  b.innerHTML='<div class="timeline-copy"><time class="time-label">'+esc(fmt(e.date))+' · '+countWords(e.text)+' 字</time><h3>'+esc(e.title)+'</h3><p>'+esc(short(e.text,150))+'</p><span class="open-more">翻开这页 ↗</span></div>';
   b.onclick=()=>goReader(e.id,'archive');list.append(b);
  }
  if(!rows.length)list.innerHTML='<p class="empty">没有找到相应的日记。</p>';
