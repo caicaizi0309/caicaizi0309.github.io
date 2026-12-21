@@ -183,7 +183,7 @@ body{background:#f6f7f3}
 header{background:rgba(246,247,243,.58);-webkit-backdrop-filter:blur(24px) saturate(125%);backdrop-filter:blur(24px) saturate(125%);border-bottom-color:rgba(70,84,77,.13);box-shadow:0 10px 34px rgba(29,42,36,.055)}
 #language{background:rgba(255,255,255,.36);border-color:rgba(70,84,77,.22)}
 .contact-band{position:relative;background:rgba(23,28,26,.92);-webkit-backdrop-filter:blur(20px) saturate(115%);backdrop-filter:blur(20px) saturate(115%)}
-.contact-band .leaves-door{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:rgba(219,227,220,.18);text-decoration:none;transition:color 180ms ease,background-color 180ms ease,transform 180ms ease}
+.contact-band .leaves-door{display:grid;align-items:center;justify-items:start;padding-left:0;width:44px;height:44px;border-radius:50%;color:rgba(219,227,220,.18);text-decoration:none;transition:color 180ms ease,background-color 180ms ease,transform 180ms ease}
 .leaves-door svg{width:15px;height:15px}
 .contact-band .leaves-door:hover{color:rgba(219,227,220,.72);background:rgba(255,255,255,.045);transform:rotate(-7deg)}
 .contact-band .leaves-door:focus-visible{color:#f4f4ef;outline:2px solid rgba(244,244,239,.7);outline-offset:2px}
