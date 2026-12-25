@@ -1,4 +1,4 @@
-import {lang,t,msg,formatDate,linkLang,localizeStatic,loadTranslations,displayEntry} from './i18n.js?v=15';
+import {lang,t,msg,formatDate,linkLang,localizeStatic,loadTranslations,displayEntry} from './i18n.js?v=17';
 // Leaves v16: paragraph focus, continuous cover flow and frameless scan viewer.
 const $=(selector,root=document)=>root.querySelector(selector);
 const dataURL='../journal-data/index.json',imageBase='../journal-images/';

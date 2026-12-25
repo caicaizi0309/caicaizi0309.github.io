@@ -163,8 +163,19 @@ export function localizeStatic(){
  for(const el of document.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const a of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(a))el.setAttribute(a,t(el.getAttribute(a)));
  document.title=t(document.title);
  const desc=document.querySelector('meta[name="description"]');if(desc)desc.content=t(desc.content);
- const sel=document.getElementById('languageSelect');
- if(sel){sel.value=lang;sel.addEventListener('change',()=>{const next=sel.value;if(!supported.includes(next))return;try{localStorage.setItem('leaves.language',next)}catch{}const url=new URL(location.href);url.searchParams.set('lang',next);location.assign(url.href)})}
+ const trigger=document.getElementById('languageButton'),menu=document.getElementById('languageMenu');
+ if(trigger&&menu){
+  const options=[...menu.querySelectorAll('[data-language]')],active=options.find(o=>o.dataset.language===lang);
+  document.getElementById('languageLabel').textContent={zh:'中文',en:'English',es:'Español'}[lang];
+  for(const o of options)o.setAttribute('aria-checked',String(o===active));
+  function close(focus=false){menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(focus)trigger.focus()}
+  function open(){menu.hidden=false;trigger.setAttribute('aria-expanded','true');active?.focus({preventScroll:true})}
+  trigger.onclick=()=>menu.hidden?open():close(true);
+  trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open()}});
+  menu.addEventListener('keydown',e=>{let n=options.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();close(true)}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();n=e.key==='Home'?0:e.key==='End'?options.length-1:(n+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;options[n].focus()}else if(e.key==='Tab')close()});
+  for(const o of options)o.onclick=()=>{const next=o.dataset.language;if(next===lang){close(true);return}try{localStorage.setItem('leaves.language',next)}catch{}const u=new URL(location.href);u.searchParams.set('lang',next);location.assign(u.href)};
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.language-picker'))close()});
+ }
  for(const a of document.querySelectorAll('a.brand,a.reader-logo'))a.href=linkLang(a.getAttribute('href'));
  const head=document.querySelector('.weekday-row');if(head)head.querySelectorAll('span').forEach((el,i)=>el.textContent=weekdays[i]);
 }
