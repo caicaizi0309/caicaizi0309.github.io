@@ -45,7 +45,8 @@ function prepareYears(){
  for(const selector of [$('#yearFilter'),$('#searchYear')]){const previous=selector.value;selector.innerHTML='<option value="">'+esc(t('所有年份'))+'</option>'+years.map(y=>'<option value="'+esc(y)+'">'+esc(yearName(y))+'</option>').join('');selector.value=years.includes(previous)?previous:'';}
 }
 function switchCalendar(mode){
- state.mode=mode;$('#monthMode').classList.toggle('active',mode==='month');$('#yearMode').classList.toggle('active',mode==='year');
+ if(mode==='month'&&state.mode==='year'&&state.month.getFullYear()!==state.year)state.month=new Date(state.year,state.month.getMonth(),1);
+ state.mode=mode;$('#monthToolbar').hidden=mode!=='month';$('#yearToolbar').hidden=mode!=='year';$('#monthMode').classList.toggle('active',mode==='month');$('#yearMode').classList.toggle('active',mode==='year');
  $('#monthMode').setAttribute('aria-pressed',String(mode==='month'));$('#yearMode').setAttribute('aria-pressed',String(mode==='year'));
  $('#monthCalendar').hidden=mode!=='month';$('#yearCalendar').hidden=mode!=='year';
  renderCalendar();
@@ -63,13 +64,13 @@ function renderMonth(){
  $('#calendarMeta').innerHTML=esc(msg('calendar',{days:new Set(entries.map(e=>e.date)).size,n:entries.length}));
  const grid=$('#monthGrid');grid.replaceChildren();
  const today=key(new Date()),offset=(new Date(y,m,1).getDay()+6)%7;
- const count= Math.ceil((offset+new Date(y,m+1,0).getDate())/7)*7;
+ const count=42;
  for(let n=0;n<count;n++){
   const d=new Date(y,m,1-offset+n),date=key(d),has=entriesOn(date).length>0;
   const b=document.createElement('button');b.type='button';
   b.className=(d.getMonth()!==m?'other ':'')+(has?'has ':'')+(date===today?'today':'');
   b.textContent=d.getDate();b.title=date+(has?' · '+t('有日记'):'');
-  b.setAttribute('aria-label',b.title);b.onclick=()=>{if(d.getMonth()!==m){state.month=new Date(d.getFullYear(),d.getMonth(),1);renderMonth()}openDay(date)};
+  b.setAttribute('aria-label',b.title);if(date===today)b.setAttribute('aria-current','date');b.onclick=()=>{if(d.getMonth()!==m){state.month=new Date(d.getFullYear(),d.getMonth(),1);renderMonth()}openDay(date)};
   grid.append(b);
  }
 }
@@ -82,8 +83,9 @@ function renderYear(){
   const ym=y+'-'+String(m+1).padStart(2,'0'),inMonth=entries.filter(e=>e.date.startsWith(ym));
   const month=document.createElement('section');month.className='mini-month';
   const title=document.createElement('button');title.type='button';title.className='mini-title';
-  title.innerHTML='<strong>'+esc(monthName(y,m))+'</strong><small>'+esc(msg('days',{days:new Set(inMonth.map(e=>e.date)).size}))+'</small>';
-  title.onclick=()=>{state.month=new Date(y,m,1);switchCalendar('month')};month.append(title);
+  const days=new Set(inMonth.map(e=>e.date)).size;
+  title.innerHTML='<strong>'+esc(monthName(y,m))+'</strong>'+(days?'<small>'+esc(msg('days',{days}))+'</small>':'');
+  title.onclick=()=>{state.year=y;state.month=new Date(y,m,1);switchCalendar('month')};month.append(title);
   const head=document.createElement('div');head.className='mini-header';head.innerHTML=weekdays.map(x=>'<span>'+x+'</span>').join('');month.append(head);
   const grid=document.createElement('div');grid.className='mini-grid';
   const offset=(new Date(y,m,1).getDay()+6)%7,last=new Date(y,m+1,0).getDate();
@@ -91,10 +93,11 @@ function renderYear(){
   for(let d=1;d<=last;d++){
    const date=ym+'-'+String(d).padStart(2,'0'),has=entriesOn(date).length>0;
    const b=document.createElement('button');b.type='button';b.textContent=d;b.className=(has?'has ':'')+(date===today?'today':'');
-   b.title=date+(has?' · '+t('有日记'):'');b.setAttribute('aria-label',b.title);
+   b.title=date+(has?' · '+t('有日记'):'');b.setAttribute('aria-label',b.title);if(date===today)b.setAttribute('aria-current','date');
    b.onclick=()=>{if(has)openDay(date);else{state.month=new Date(y,m,1);switchCalendar('month')}};
    grid.append(b);
   }
+  while(grid.children.length<42){const blank=document.createElement('span');blank.className='blank';blank.setAttribute('aria-hidden','true');grid.append(blank)}
   month.append(grid);wrap.append(month);
  }
 }
@@ -144,7 +147,7 @@ function bind(){
  $$('[data-nav]').forEach(a=>a.addEventListener('click',()=>{if(getView()===a.dataset.nav)nav()}));
  $('#reload').onclick=()=>load(true);
  $('#yearFilter').onchange=renderHome;$('#sortOrder').onchange=renderHome;
- $('#monthMode').onclick=()=>switchCalendar('month');$('#yearMode').onclick=()=>{state.year=state.month.getFullYear();switchCalendar('year')};
+ $('#monthMode').onclick=()=>switchCalendar('month');$('#yearMode').onclick=()=>{if(state.mode==='month')state.year=state.month.getFullYear();switchCalendar('year')};
  $('#prevMonth').onclick=()=>{state.month=new Date(state.month.getFullYear(),state.month.getMonth()-1,1);renderMonth()};
  $('#nextMonth').onclick=()=>{state.month=new Date(state.month.getFullYear(),state.month.getMonth()+1,1);renderMonth()};
  $('#prevYear').onclick=()=>{state.year--;renderYear()};$('#nextYear').onclick=()=>{state.year++;renderYear()};
