@@ -8,7 +8,7 @@
 <title>Leaves · 日记档案</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./site.css?v=10">
+<link rel="stylesheet" href="./site.css?v=11">
 </head>
 <body>
 <div class="shell">
@@ -16,26 +16,15 @@
 <a class="brand" href="./#home" data-nav="home"><span class="brand-symbol">✳</span><span><strong>leaves<span class="dot">.</span></strong><small>HANDWRITTEN DAYS</small></span></a>
 <nav class="desktop-nav" aria-label="主导航">
 <a data-nav="home" href="#home">首页</a>
-<a data-nav="archive" href="#archive">时光的目录</a>
+<a data-nav="search" href="#search">搜索</a>
 <a data-nav="calendar" href="#calendar">日历</a>
 </nav>
-<div class="header-actions"><label class="language-picker"><select id="languageSelect" aria-label="Language / Idioma / 语言"><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></label><button id="openSearch" class="icon-action" type="button" aria-label="搜索日记" aria-expanded="false" aria-controls="searchPanel">⌕ <span>搜索</span></button><button id="reload" class="icon-action refresh" type="button" aria-label="刷新日记">↻</button></div>
+<div class="header-actions"><label class="language-picker"><select id="languageSelect" aria-label="Language / Idioma / 语言"><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></label><button id="reload" class="icon-action refresh" type="button" aria-label="刷新日记">↻</button></div>
 </header>
-<section id="searchPanel" class="search-panel" hidden aria-label="搜索日记">
-<div class="search-panel-top"><label for="globalSearch">搜索日记</label><button id="closeSearch" type="button" aria-label="关闭搜索">×</button></div>
-<input id="globalSearch" type="search" placeholder="日期、人物、文字、标题……" autocomplete="off">
-<div id="searchResults" class="search-results" aria-live="polite"></div>
-</section>
 <main>
 <section class="view active" id="home">
-<div class="home-intro"><div><h1>最近的日记</h1></div><div id="homeCount" class="count"></div></div>
-<div id="recentCards" class="cards"></div>
-<div class="center-more"><a href="#archive" data-nav="archive">翻看时光的目录 <span aria-hidden="true">↗</span></a></div>
-</section>
-<section class="view" id="archive">
-<div class="section-intro"><a class="back-link" data-nav="home" href="#home">← 返回首页</a><p class="overline">ALL THE PAGES</p><h1>时光的目录</h1><p class="subtle">从最近的一页，慢慢往回翻。</p></div>
-<div class="archive-filters">
-<label class="inline-search"><span aria-hidden="true">⌕</span><input id="archiveQuery" type="search" placeholder="搜索日记内容…" autocomplete="off"></label>
+<div class="section-intro home-directory"><p class="overline">ALL THE PAGES</p><h1>时光的目录</h1><p class="subtle">从最近的一页，慢慢往回翻。</p></div>
+<div class="archive-filters home-filters">
 <select id="yearFilter" aria-label="按年份筛选"><option value="">所有年份</option></select>
 <select id="sortOrder" aria-label="排序方式">
 <option value="date-desc">时间：新 → 旧</option><option value="date-asc">时间：旧 → 新</option>
@@ -44,6 +33,18 @@
 </div>
 <div class="list-caption"><span id="archiveCount">全部日记</span><span id="sortHint">最近的日记在上面</span></div>
 <div id="timeline" class="timeline"></div>
+</section>
+<section class="view" id="search">
+<div class="section-intro"><p class="overline">FIND A MEMORY</p><h1>寻找回忆</h1><p class="subtle">用一个词，找到曾经写下的日子。</p></div>
+<div class="search-page-filters">
+<label class="inline-search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" aria-label="搜索日记" placeholder="日期、人物、文字、标题……" autocomplete="off"></label>
+<label class="search-filter"><span>年份</span><select id="searchYear" aria-label="按年份筛选"><option value="">所有年份</option></select></label>
+<label class="search-filter"><span>日期</span><input id="searchDate" type="date" aria-label="按日期筛选"></label>
+<button id="clearSearch" type="button" class="clear-search">清除筛选</button>
+</div>
+<p class="search-language-note">可搜索中文、英文和西班牙语。</p>
+<div class="list-caption" id="searchCount" aria-live="polite"></div>
+<div id="searchResults" class="search-page-results"></div>
 </section>
 <section class="view" id="calendar">
 <div class="calendar-intro"><div><p class="overline">THE DAYS I WROTE</p><h1>日历</h1></div><div class="calendar-toggle" role="group" aria-label="日历显示模式"><button id="monthMode" type="button" aria-pressed="false">月历</button><button id="yearMode" class="active" type="button" aria-pressed="true">年历</button></div></div>
@@ -62,7 +63,7 @@
 </main>
 <footer class="site-footer"><span>leaves. <small>© a handwritten life</small></span><span id="status">正在读取日记…</span></footer>
 </div>
-<nav class="mobile-nav" aria-label="移动端导航"><a href="#home" data-nav="home" class="active"><b>⌂</b>首页</a><a href="#archive" data-nav="archive"><b>▤</b>归档</a><a href="#calendar" data-nav="calendar"><b>▦</b>日历</a></nav>
-<script type="module" src="./site.js?v=10"></script>
+<nav class="mobile-nav" aria-label="移动端导航"><a href="#home" data-nav="home" class="active"><b>⌂</b>首页</a><a href="#search" data-nav="search"><b>⌕</b>搜索</a><a href="#calendar" data-nav="calendar"><b>▦</b>日历</a></nav>
+<script type="module" src="./site.js?v=11"></script>
 </body>
 </html>

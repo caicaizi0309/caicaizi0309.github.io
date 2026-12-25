@@ -7,6 +7,20 @@ export const lang=supported.includes(requested)?requested:supported.includes(sav
 export const locale={zh:'zh-CN',en:'en-US',es:'es-ES'}[lang];
 try{localStorage.setItem('leaves.language',lang)}catch{}
 const pairs={
+'FIND A MEMORY':['FIND A MEMORY','ENCUENTRA UN RECUERDO'],
+'寻找回忆':['Find a memory','Buscar un recuerdo'],
+'用一个词，找到曾经写下的日子。':['Find a day you once wrote about, with just a word.','Encuentra un día que escribiste con una sola palabra.'],
+'年份':['Year','Año'],
+'日期':['Date','Fecha'],
+'按日期筛选':['Filter by date','Filtrar por fecha'],
+'清除筛选':['Clear filters','Borrar filtros'],
+'可搜索中文、英文和西班牙语。':['Search in Chinese, English or Spanish.','Busca en chino, inglés o español.'],
+'返回搜索':['Back to search','Volver a la búsqueda'],
+'中文匹配':['Chinese match','Coincidencia en chino'],
+'英文匹配':['English match','Coincidencia en inglés'],
+'西语匹配':['Spanish match','Coincidencia en español'],
+'搜索译文暂不可用':['Some translations are unavailable for search.','Algunas traducciones no están disponibles para la búsqueda.'],
+
 'Leaves · 日记档案':['Leaves · Journal','Leaves · Diario'],
 'HANDWRITTEN DAYS':['HANDWRITTEN DAYS','DÍAS MANUSCRITOS'],
 'ALL THE PAGES':['ALL THE PAGES','TODAS LAS PÁGINAS'],
@@ -148,15 +162,24 @@ export function localizeStatic(){
  for(const a of document.querySelectorAll('a.brand,a.reader-logo'))a.href=linkLang(a.getAttribute('href'));
  const head=document.querySelector('.weekday-row');if(head)head.querySelectorAll('span').forEach((el,i)=>el.textContent=weekdays[i]);
 }
-let translations={};
-export async function loadTranslations(){
- if(lang==='zh')return;
- try{const response=await fetch('../journal-data/translations-'+lang+'.json?v='+Date.now(),{cache:'no-store'});if(response.ok){const data=await response.json();translations=data.entries||{}}}catch(e){console.warn('Translation unavailable',e)}
+const translationSets={};
+export async function loadTranslations(all=false){
+ const languages=all?['en','es']:lang==='zh'?[]:[lang];
+ const outcomes=await Promise.all(languages.map(async l=>{
+  try{const response=await fetch('../journal-data/translations-'+l+'.json?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error(String(response.status));const data=await response.json();translationSets[l]=data.entries||{};return true}catch(e){console.warn('Translation unavailable',l,e);return false}
+ }));
+ return outcomes.every(Boolean);
 }
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')}
 export function displayEntry(e){
  if(lang==='zh')return {...e,translated:false,translationNote:''};
- const v=translations[e.id];
+ const v=translationSets[lang]?.[e.id];
  if(v&&v.source===hash(e.title+'\n'+e.text)&&typeof v.text==='string'&&v.text.trim())return {...e,title:v.title,text:v.text,translated:true,translationNote:''};
  return {...e,title:e.title,translated:false,translationNote:t(v?.text?'原文已校对，译文尚未更新。以下为中文原文。':'尚无译文，以下为中文原文。')};
+}
+
+export function searchVariants(e){
+ const variants=[{language:'zh',title:e.title,text:e.text}];
+ for(const l of ['en','es']){const v=translationSets[l]?.[e.id];if(v&&v.source===hash(e.title+'\n'+e.text)&&typeof v.text==='string'&&v.text.trim())variants.push({language:l,title:v.title,text:v.text})}
+ return variants.sort((a,b)=>Number(b.language===lang)-Number(a.language===lang));
 }

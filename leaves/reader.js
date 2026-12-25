@@ -1,4 +1,4 @@
-import {lang,t,msg,formatDate,linkLang,localizeStatic,loadTranslations,displayEntry} from './i18n.js?v=9';
+import {lang,t,msg,formatDate,linkLang,localizeStatic,loadTranslations,displayEntry} from './i18n.js?v=11';
 // Leaves v6: one uploaded scan = one reading page. Local-only proofreading.
 const $=(selector,root=document)=>root.querySelector(selector);
 const dataURL='../journal-data/index.json',imageBase='../journal-images/';
@@ -174,9 +174,9 @@ function bind(){
 }
 async function load(){
  const query=new URLSearchParams(location.search);
- state.from=['home','archive','calendar'].includes(query.get('from'))?query.get('from'):'archive';
+ state.from=['home','search','calendar'].includes(query.get('from'))?query.get('from'):'home';
  $('#backLink').href=linkLang('./#'+state.from);
- $('#backLink').querySelector('span').textContent=t(state.from==='calendar'?'返回日历':state.from==='home'?'返回首页':'返回目录');
+ $('#backLink').querySelector('span').textContent=t(state.from==='calendar'?'返回日历':state.from==='search'?'返回搜索':'返回首页');
  try{
   const response=await fetch(dataURL+'?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();if(!Array.isArray(data.entries))throw new Error('数据格式不正确');

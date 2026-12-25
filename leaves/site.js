@@ -1,4 +1,4 @@
-import {lang,t,msg,formatDate,monthName,yearName,weekdays,linkLang,localizeStatic,loadTranslations,displayEntry} from './i18n.js?v=9';
+import {lang,t,msg,formatDate,monthName,yearName,weekdays,linkLang,localizeStatic,loadTranslations,displayEntry,searchVariants} from './i18n.js?v=11';
 // Leaves v6: browsing and calendar only. All journal authoring happens offline.
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
@@ -9,32 +9,17 @@ const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const countWords=text=>String(text||'').match(/[\p{Script=Han}]|[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)?.length||0;
 const latest=()=>[...state.entries].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
-const short=(s,n=120)=>String(s||'').length>n?String(s).slice(0,n)+'…':String(s||'');
-const match=(e,q)=>{const d=displayEntry(e);return [e.title,e.date,e.text,d.title,d.text,...(e.people||[])].join(' ').toLowerCase().includes(q)};
 function goReader(id,from){location.assign(linkLang('./read.html?entry='+encodeURIComponent(id)+'&from='+encodeURIComponent(from||getView())))}
-function getView(){const v=location.hash.replace('#','');return ['home','archive','calendar'].includes(v)?v:'home'}
+function getView(){const v=location.hash.replace('#','');return ['home','search','calendar'].includes(v)?v:'home'}
 function nav(){
  const view=getView();$$('.view').forEach(v=>v.classList.toggle('active',v.id===view));
  $$('[data-nav]').forEach(v=>{v.classList.toggle('active',v.dataset.nav===view);if(v.tagName==='A'&&v.closest('nav'))v.setAttribute('aria-current',v.dataset.nav===view?'page':'false')});
- if(view==='archive')renderArchive();if(view==='calendar')switchCalendar('year');
- $('#searchPanel').hidden=true;$('#openSearch').setAttribute('aria-expanded','false');
+ if(view==='home')renderHome();if(view==='search')renderSearch();if(view==='calendar')switchCalendar('year');
  window.scrollTo({top:0,behavior:'instant'});
 }
-function card(e){
- const shown=displayEntry(e);
- const b=document.createElement('button');b.className='entry-card';b.type='button';
- b.innerHTML='<div class="entry-card-body"><time>'+esc(fmt(e.date))+' · '+msg('words',{n:countWords(shown.text)})+'</time><h3>'+esc(shown.title)+'</h3><p>'+esc(short(shown.text,90))+'</p><span class="open-more">'+esc(t('阅读这一页 ↗'))+'</span></div>';
- b.onclick=()=>goReader(e.id,'home');return b;
-}
 function renderHome(){
- const box=$('#recentCards');box.replaceChildren();
- const entries=latest();$('#homeCount').textContent=msg('notebooks',{n:entries.length});
- entries.slice(0,6).forEach(e=>box.append(card(e)));
- if(!entries.length)box.innerHTML='<p class="empty">'+esc(t('还没有保存的日记。'))+'</p>';
-}
-function renderArchive(){
- const q=$('#archiveQuery').value.trim().toLowerCase(),year=$('#yearFilter').value,sort=$('#sortOrder').value;
- const rows=state.entries.filter(e=>(!year||e.date.startsWith(year))&&(!q||match(e,q)));
+ const year=$('#yearFilter').value,sort=$('#sortOrder').value;
+ const rows=state.entries.filter(e=>!year||e.date.startsWith(year));
  const dateOrder=(a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id);
  rows.sort((a,b)=>{
   if(sort==='date-asc')return -dateOrder(a,b);
@@ -51,14 +36,13 @@ function renderArchive(){
   const shown=displayEntry(e);
   const b=document.createElement('button');b.className='timeline-item';b.type='button';
   b.innerHTML='<div class="timeline-copy"><time class="time-label">'+esc(fmt(e.date))+' · '+msg('words',{n:countWords(shown.text)})+'</time><h3>'+esc(shown.title)+'</h3><p>'+esc(String(shown.text||'').replace(/\s+/g,' ').trim())+'</p><span class="open-more">'+esc(t('翻开这页 ↗'))+'</span></div>';
-  b.onclick=()=>goReader(e.id,'archive');list.append(b);
+  b.onclick=()=>goReader(e.id,'home');list.append(b);
  }
  if(!rows.length)list.innerHTML='<p class="empty">'+esc(t('没有找到相应的日记。'))+'</p>';
 }
 function prepareYears(){
- const selector=$('#yearFilter'),previous=selector.value,years=[...new Set(state.entries.map(e=>e.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
- selector.innerHTML='<option value="">'+esc(t('所有年份'))+'</option>'+years.map(y=>'<option value="'+esc(y)+'">'+esc(yearName(y))+'</option>').join('');
- selector.value=years.includes(previous)?previous:'';
+ const years=[...new Set(state.entries.map(e=>e.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+ for(const selector of [$('#yearFilter'),$('#searchYear')]){const previous=selector.value;selector.innerHTML='<option value="">'+esc(t('所有年份'))+'</option>'+years.map(y=>'<option value="'+esc(y)+'">'+esc(yearName(y))+'</option>').join('');selector.value=years.includes(previous)?previous:'';}
 }
 function switchCalendar(mode){
  state.mode=mode;$('#monthMode').classList.toggle('active',mode==='month');$('#yearMode').classList.toggle('active',mode==='year');
@@ -114,37 +98,59 @@ function renderYear(){
   month.append(grid);wrap.append(month);
  }
 }
-function renderSearch(){
- const q=$('#globalSearch').value.trim().toLowerCase(),results=$('#searchResults');results.replaceChildren();
- if(!q){results.innerHTML='<p class="empty">'+esc(t('输入关键词，寻找写在纸上的日子。'))+'</p>';return}
- const hits=latest().filter(e=>match(e,q)).slice(0,12);
- for(const e of hits){
-  const shown=displayEntry(e);
-  const b=document.createElement('button');b.type='button';
-  b.innerHTML='<time class="time-label">'+esc(fmt(e.date))+'</time><strong>'+esc(shown.title)+'</strong><small>'+esc(short(shown.text.replace(/\s+/g,' '),98))+'</small>';
-  b.onclick=()=>goReader(e.id,getView());results.append(b);
- }
- if(!hits.length)results.innerHTML='<p class="empty">'+esc(t('没有找到匹配结果。'))+'</p>';
+const flatten=value=>String(value||'').replace(/\s+/g,' ').trim();
+const contains=(value,q)=>String(value||'').toLowerCase().includes(q.toLowerCase());
+function highlight(value,q){
+ const str=String(value||'');if(!q)return esc(str);
+ const regex=new RegExp(q.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&'),'giu');
+ let out='',last=0;for(const m of str.matchAll(regex)){out+=esc(str.slice(last,m.index))+'<mark>'+esc(m[0])+'</mark>';last=m.index+m[0].length}return out+esc(str.slice(last));
 }
-function toggleSearch(open){
- const panel=$('#searchPanel');panel.hidden=!open;$('#openSearch').setAttribute('aria-expanded',String(open));
- if(open){renderSearch();$('#globalSearch').focus()}
+function snippet(value,q){
+ const body=flatten(value),i=q?body.toLowerCase().indexOf(q.toLowerCase()):-1;
+ if(i<0)return body.slice(0,180)+(body.length>180?'…':'');
+ const start=Math.max(0,i-38),end=Math.min(body.length,i+q.length+115);
+ return (start?'…':'')+body.slice(start,end)+(end<body.length?'…':'');
+}
+function searchHit(e,q){
+ const shown=displayEntry(e),variants=searchVariants(e);
+ if(!q)return {title:shown.title,text:snippet(shown.text,''),language:lang};
+ for(const v of variants)if(contains(flatten(v.text),q)||contains(v.title,q))return {title:v.title,text:snippet(v.text,q),language:v.language};
+ const people=(e.people||[]).join(', ');
+ if(contains(people,q))return {title:shown.title,text:people,language:lang};
+ if(contains(e.date,q)||contains(fmt(e.date),q))return {title:shown.title,text:snippet(shown.text,''),language:lang};
+ return null;
+}
+const searchStorage='leaves.search.v1';
+function saveSearch(){try{sessionStorage.setItem(searchStorage,JSON.stringify({q:$('#globalSearch').value,year:$('#searchYear').value,date:$('#searchDate').value}))}catch{}}
+function restoreSearch(){try{const v=JSON.parse(sessionStorage.getItem(searchStorage)||'{}');$('#globalSearch').value=v.q||'';$('#searchYear').value=v.year||'';$('#searchDate').value=v.date||''}catch{}}
+function renderSearch(){
+ const q=flatten($('#globalSearch').value),year=$('#searchYear').value,date=$('#searchDate').value,results=$('#searchResults');results.replaceChildren();saveSearch();
+ if(!q&&!year&&!date){$('#searchCount').textContent='';results.innerHTML='<p class="empty">'+esc(t('输入关键词，寻找写在纸上的日子。'))+'</p>';return}
+ let n=0;
+ for(const e of latest()){
+  if((year&&!e.date.startsWith(year))||(date&&e.date!==date))continue;
+  const hit=searchHit(e,q);if(!hit)continue;n++;
+  const el=document.createElement('button');el.type='button';el.className='search-result';
+  const note=hit.language!==lang?' · '+t({zh:'中文匹配',en:'英文匹配',es:'西语匹配'}[hit.language]):'';
+  el.innerHTML='<time class="time-label">'+highlight(fmt(e.date),q)+esc(note)+'</time><h3>'+highlight(hit.title,q)+'</h3><p>'+highlight(hit.text,q)+'</p><span class="open-more">'+esc(t('翻开这页 ↗'))+'</span>';
+  el.onclick=()=>goReader(e.id,'search');results.append(el);
+ }
+ $('#searchCount').textContent=msg('entries',{n});
+ if(!n)results.innerHTML='<p class="empty">'+esc(t('没有找到匹配结果。'))+'</p>';
 }
 function bind(){
  window.addEventListener('hashchange',nav);
  $$('[data-nav]').forEach(a=>a.addEventListener('click',()=>{if(getView()===a.dataset.nav)nav()}));
  $('#reload').onclick=()=>load(true);
- $('#archiveQuery').oninput=renderArchive;$('#yearFilter').onchange=renderArchive;$('#sortOrder').onchange=renderArchive;
+ $('#yearFilter').onchange=renderHome;$('#sortOrder').onchange=renderHome;
  $('#monthMode').onclick=()=>switchCalendar('month');$('#yearMode').onclick=()=>{state.year=state.month.getFullYear();switchCalendar('year')};
  $('#prevMonth').onclick=()=>{state.month=new Date(state.month.getFullYear(),state.month.getMonth()-1,1);renderMonth()};
  $('#nextMonth').onclick=()=>{state.month=new Date(state.month.getFullYear(),state.month.getMonth()+1,1);renderMonth()};
  $('#prevYear').onclick=()=>{state.year--;renderYear()};$('#nextYear').onclick=()=>{state.year++;renderYear()};
- $('#openSearch').onclick=()=>toggleSearch($('#searchPanel').hidden);
- $('#closeSearch').onclick=()=>toggleSearch(false);$('#globalSearch').oninput=renderSearch;
- document.addEventListener('pointerdown',e=>{if(!$('#searchPanel').hidden&&!e.target.closest('#searchPanel')&&!e.target.closest('#openSearch'))toggleSearch(false)});
+ $('#globalSearch').oninput=renderSearch;$('#searchYear').onchange=renderSearch;$('#searchDate').onchange=renderSearch;
+ $('#clearSearch').onclick=()=>{$('#globalSearch').value='';$('#searchYear').value='';$('#searchDate').value='';renderSearch();$('#globalSearch').focus()};
  document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();toggleSearch(true)}
-  if(e.key==='Escape')toggleSearch(false);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();location.hash='search';requestAnimationFrame(()=>$('#globalSearch').focus())}
  });
 }
 async function load(notify=false){
@@ -152,10 +158,10 @@ async function load(notify=false){
  try{
   const response=await fetch(dataURL+'?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error(String(response.status));
   const json=await response.json();if(!Array.isArray(json.entries))throw new Error('不支持的数据格式');
-  await loadTranslations();
+  const complete=await loadTranslations(true);if(!complete)document.querySelector('.search-language-note').textContent=t('搜索译文暂不可用');
   state.entries=json.entries.filter(e=>e.id&&e.date&&Array.isArray(e.pages)&&e.pages.length);
   if(state.entries.length){const date=latest()[0].date;state.month=new Date(date+'T12:00:00');state.year=state.month.getFullYear()}
-  prepareYears();renderHome();renderArchive();renderCalendar();nav();
+  prepareYears();restoreSearch();renderHome();renderSearch();renderCalendar();nav();
   $('#status').textContent=msg('loaded',{n:state.entries.length});
   if(notify)$('#status').textContent=msg('updated',{n:state.entries.length});
  }catch(err){console.error(err);$('#status').textContent=t('读取失败，请检查网络后刷新')}

@@ -55,3 +55,33 @@ html[lang="en-US"] .desktop-nav,html[lang="es-ES"] .desktop-nav{gap:14px}
 @media(max-width:750px){.site-header{gap:8px}.header-actions{gap:5px}.language-picker select{height:34px;max-width:92px;font-size:11px;padding:0 5px}.header-actions .icon-action{flex-shrink:0}}
 @media(max-width:360px){.brand-symbol{font-size:22px}.brand strong{font-size:19px}.brand small{font-size:6px}.language-picker select{max-width:83px}.header-actions .icon-action{padding-inline:6px}}
 .translated-original-note{color:var(--muted);font-size:11px;margin-top:9px}
+
+/* v11: one directory, one search page, one calendar. */
+.home-directory{padding-bottom:20px}
+.home-filters{justify-content:flex-end}
+.home-filters select{height:42px;min-width:145px}
+.search-page-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto) minmax(155px,auto) auto;align-items:end;gap:10px}
+.search-page-filters .inline-search{height:44px}
+.search-filter{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--muted);font-size:11px}
+.search-filter select,.search-filter input{width:100%;min-width:0;height:44px;background:var(--surface);border:1px solid var(--line);border-radius:3px 10px 3px 10px;padding:0 10px;color:var(--green);font-size:12px}
+.clear-search{height:44px;background:transparent;border:1px solid var(--line);border-radius:3px 10px 3px 10px;padding:0 13px;color:var(--green);font-size:12px}
+.clear-search:hover{background:var(--surface)}
+.search-language-note{font-size:11px;color:var(--muted);margin:10px 0 0}
+#searchCount:empty{display:none}
+.search-page-results{display:grid;gap:13px;padding:20px 0}
+.search-result{display:block;width:100%;text-align:left;color:var(--ink);background:rgba(255,255,255,.35);border:1px solid var(--line);border-radius:2px 12px 2px 12px;padding:18px 22px;overflow-wrap:anywhere}
+.search-result:hover{background:#fffaf1}
+.search-result h3{font:500 17px/1.5 var(--serif);margin:9px 0 6px}
+.search-result p{font:12px/1.85 var(--serif);margin:0;color:var(--muted)}
+.search-result mark{color:var(--ink);background:#e9dfb9;border-radius:2px;padding:0 1px}
+.search-result .open-more{display:block;font-size:11px;color:var(--green);margin-top:8px}
+.search-page-results .empty{text-align:center;padding:36px 12px}
+@media(max-width:750px){
+ .home-filters{grid-template-columns:1fr 1fr}
+ .home-filters select{min-width:0}
+ .search-page-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+ .search-page-filters .inline-search{grid-column:1/-1}
+ .clear-search{grid-column:1/-1;justify-self:end;height:34px}
+ .search-result{padding:14px 16px}
+ .search-result h3{font-size:15px}
+}
