@@ -8,7 +8,7 @@
 <title>Leaves · 日记档案</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./site.css?v=11">
+<link rel="stylesheet" href="./site.css?v=12">
 </head>
 <body>
 <div class="shell">
@@ -35,16 +35,25 @@
 <div id="timeline" class="timeline"></div>
 </section>
 <section class="view" id="search">
-<div class="section-intro"><p class="overline">FIND A MEMORY</p><h1>寻找回忆</h1><p class="subtle">用一个词，找到曾经写下的日子。</p></div>
+<div class="search-hero">
+<div class="search-ambient" aria-hidden="true"></div>
+<div class="search-center">
+<h1>寻找回忆</h1>
 <div class="search-page-filters">
-<label class="inline-search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" aria-label="搜索日记" placeholder="日期、人物、文字、标题……" autocomplete="off"></label>
 <label class="search-filter"><span>年份</span><select id="searchYear" aria-label="按年份筛选"><option value="">所有年份</option></select></label>
 <label class="search-filter"><span>日期</span><input id="searchDate" type="date" aria-label="按日期筛选"></label>
-<button id="clearSearch" type="button" class="clear-search">清除筛选</button>
 </div>
-<p class="search-language-note">可搜索中文、英文和西班牙语。</p>
+<div class="search-field">
+<label class="search-main-input" for="globalSearch"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.4 4.4"/></svg><input id="globalSearch" type="search" aria-label="搜索日记" placeholder="日期、人物、文字、标题……" autocomplete="off"></label>
+<button id="clearSearch" type="button" class="clear-search" aria-label="清除筛选" title="清除筛选" hidden>×</button>
+</div>
+<p class="search-language-note" hidden></p>
+</div>
+</div>
+<div class="search-results-wrap">
 <div class="list-caption" id="searchCount" aria-live="polite"></div>
 <div id="searchResults" class="search-page-results"></div>
+</div>
 </section>
 <section class="view" id="calendar">
 <div class="calendar-intro"><div><p class="overline">THE DAYS I WROTE</p><h1>日历</h1></div><div class="calendar-toggle" role="group" aria-label="日历显示模式"><button id="monthMode" type="button" aria-pressed="false">月历</button><button id="yearMode" class="active" type="button" aria-pressed="true">年历</button></div></div>
@@ -64,6 +73,6 @@
 <footer class="site-footer"><span>leaves. <small>© a handwritten life</small></span><span id="status">正在读取日记…</span></footer>
 </div>
 <nav class="mobile-nav" aria-label="移动端导航"><a href="#home" data-nav="home" class="active"><b>⌂</b>首页</a><a href="#search" data-nav="search"><b>⌕</b>搜索</a><a href="#calendar" data-nav="calendar"><b>▦</b>日历</a></nav>
-<script type="module" src="./site.js?v=11"></script>
+<script type="module" src="./site.js?v=12"></script>
 </body>
 </html>

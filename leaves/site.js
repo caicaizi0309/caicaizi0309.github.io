@@ -125,7 +125,8 @@ function saveSearch(){try{sessionStorage.setItem(searchStorage,JSON.stringify({q
 function restoreSearch(){try{const v=JSON.parse(sessionStorage.getItem(searchStorage)||'{}');$('#globalSearch').value=v.q||'';$('#searchYear').value=v.year||'';$('#searchDate').value=v.date||''}catch{}}
 function renderSearch(){
  const q=flatten($('#globalSearch').value),year=$('#searchYear').value,date=$('#searchDate').value,results=$('#searchResults');results.replaceChildren();saveSearch();
- if(!q&&!year&&!date){$('#searchCount').textContent='';results.innerHTML='<p class="empty">'+esc(t('输入关键词，寻找写在纸上的日子。'))+'</p>';return}
+ const active=Boolean(q||year||date);$('#search').classList.toggle('has-query',active);$('#clearSearch').hidden=!active;
+ if(!active){$('#searchCount').textContent='';return}
  let n=0;
  for(const e of latest()){
   if((year&&!e.date.startsWith(year))||(date&&e.date!==date))continue;
@@ -158,7 +159,7 @@ async function load(notify=false){
  try{
   const response=await fetch(dataURL+'?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error(String(response.status));
   const json=await response.json();if(!Array.isArray(json.entries))throw new Error('不支持的数据格式');
-  const complete=await loadTranslations(true);if(!complete)document.querySelector('.search-language-note').textContent=t('搜索译文暂不可用');
+  const complete=await loadTranslations(true);const note=document.querySelector('.search-language-note');note.hidden=complete;note.textContent=complete?'':t('搜索译文暂不可用');
   state.entries=json.entries.filter(e=>e.id&&e.date&&Array.isArray(e.pages)&&e.pages.length);
   if(state.entries.length){const date=latest()[0].date;state.month=new Date(date+'T12:00:00');state.year=state.month.getFullYear()}
   prepareYears();restoreSearch();renderHome();renderSearch();renderCalendar();nav();

@@ -85,3 +85,48 @@ html[lang="en-US"] .desktop-nav,html[lang="es-ES"] .desktop-nav{gap:14px}
  .search-result{padding:14px 16px}
  .search-result h3{font-size:15px}
 }
+
+/* v12 — a quiet, centered search canvas. Scoped to the search view. */
+#search{position:relative;isolation:isolate}
+#search .search-hero{position:relative;display:grid;place-items:center;min-height:clamp(350px,calc(100svh - 220px),720px);padding:36px 0;isolation:isolate}
+#search .search-ambient{position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 32% 44%,rgba(169,187,157,.19),transparent 44%),radial-gradient(ellipse at 69% 57%,rgba(218,184,147,.20),transparent 42%);filter:blur(18px);opacity:.9}
+#search .search-center{width:min(100%,600px);text-align:center;position:relative;transform:translateY(-15px)}
+#search h1{font:500 clamp(27px,4vw,38px)/1.3 var(--serif);letter-spacing:2px;color:var(--green);margin:0 0 27px}
+#search .search-page-filters{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 13px;flex-wrap:wrap}
+#search .search-filter{flex-direction:row;align-items:center;gap:8px;padding:0 13px;height:38px;border:1px solid rgba(255,255,255,.85);border-radius:999px;background:rgba(255,255,255,.42);box-shadow:0 3px 14px rgba(68,79,59,.045),inset 0 1px 0 rgba(255,255,255,.65);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--muted);font-size:11px}
+#search .search-filter select,#search .search-filter input{width:auto;max-width:150px;min-width:0;height:34px;border:0;border-radius:0;padding:0 2px;color:var(--green);background:transparent;font-size:12px;cursor:pointer}
+#search .search-filter select:focus-visible,#search .search-filter input:focus-visible{outline-offset:0;border-radius:8px}
+#search .search-field{display:flex;align-items:center;gap:6px;min-height:62px;padding:0 17px;border:1px solid rgba(255,255,255,.94);border-radius:999px;background:rgba(255,255,255,.58);box-shadow:0 10px 34px rgba(74,85,65,.09),0 2px 7px rgba(74,85,65,.05),inset 0 1px 1px rgba(255,255,255,.8);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);transition:box-shadow .2s,border-color .2s}
+#search .search-field:focus-within{border-color:rgba(144,165,138,.55);box-shadow:0 10px 34px rgba(74,85,65,.13),0 0 0 3px rgba(144,165,138,.13)}
+#search .search-main-input{display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:0 4px;color:var(--green)}
+#search .search-main-input svg{flex:none;opacity:.8}
+#search .search-main-input input{flex:1;min-width:0;width:100%;height:60px;border:0;background:none;color:var(--ink);outline:none;font:15px/1.4 var(--sans);padding:0}
+#search .search-main-input input::placeholder{color:var(--muted);opacity:.9}
+#search .search-main-input input::-webkit-search-cancel-button{display:none}
+#search .clear-search{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:0;border-radius:50%;font:23px/1 var(--sans);color:var(--muted);background:rgba(128,140,115,.09)}
+#search .clear-search:hover{background:rgba(128,140,115,.19);color:var(--green)}
+#search .search-language-note{margin:10px 0 0}
+#search .search-results-wrap{width:min(100%,760px);margin:0 auto}
+#search:not(.has-query) .search-results-wrap{display:none}
+#search.has-query .search-hero{min-height:0;padding:42px 0 27px}
+#search.has-query .search-center{transform:none}
+#search.has-query h1{font-size:25px;margin-bottom:18px}
+#search.has-query .search-ambient{inset:-10px 0 -70px}
+#search .search-page-results{gap:12px;padding:15px 0 24px}
+#search .search-result{border-radius:18px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.40);box-shadow:0 4px 16px rgba(74,85,65,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .2s}
+#search .search-result:hover{background:rgba(255,255,255,.75)}
+#search .list-caption{padding:8px 5px 13px}
+@media(max-width:750px){
+ #search .search-hero{min-height:clamp(300px,calc(100svh - 245px),560px);padding:24px 0}
+ #search .search-center{width:min(100%,520px);transform:translateY(-10px)}
+ #search h1{font-size:29px;margin-bottom:23px}
+ #search .search-field{min-height:56px;padding:0 12px}
+ #search .search-main-input{gap:10px}
+ #search .search-main-input input{height:54px;font-size:16px}
+ #search .search-page-filters{gap:7px;margin-bottom:12px}
+ #search .search-filter{padding:0 10px;gap:5px}
+ #search .search-filter select,#search .search-filter input{max-width:125px}
+ #search.has-query .search-hero{padding:28px 0 20px}
+ #search.has-query h1{font-size:23px;margin-bottom:15px}
+}
+@media(max-width:350px){#search .search-filter{padding:0 7px;gap:3px}#search .search-filter select,#search .search-filter input{max-width:110px;font-size:11px}}
