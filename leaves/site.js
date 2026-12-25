@@ -50,7 +50,7 @@ function renderArchive(){
  for(const e of rows){
   const shown=displayEntry(e);
   const b=document.createElement('button');b.className='timeline-item';b.type='button';
-  b.innerHTML='<div class="timeline-copy"><time class="time-label">'+esc(fmt(e.date))+' · '+msg('words',{n:countWords(shown.text)})+'</time><h3>'+esc(shown.title)+'</h3><p>'+esc(short(shown.text,150))+'</p><span class="open-more">'+esc(t('翻开这页 ↗'))+'</span></div>';
+  b.innerHTML='<div class="timeline-copy"><time class="time-label">'+esc(fmt(e.date))+' · '+msg('words',{n:countWords(shown.text)})+'</time><h3>'+esc(shown.title)+'</h3><p>'+esc(String(shown.text||'').replace(/\s+/g,' ').trim())+'</p><span class="open-more">'+esc(t('翻开这页 ↗'))+'</span></div>';
   b.onclick=()=>goReader(e.id,'archive');list.append(b);
  }
  if(!rows.length)list.innerHTML='<p class="empty">'+esc(t('没有找到相应的日记。'))+'</p>';

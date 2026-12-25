@@ -34,7 +34,7 @@
 .timeline-item{gap:0;padding:18px 22px}
 .timeline-item .timeline-copy{min-width:0;width:100%}
 .timeline-item h3{margin:9px 0 6px}
-.timeline-item p{max-width:75ch}
+.timeline-item p{width:100%;max-width:none;overflow-wrap:anywhere;white-space:normal;word-break:normal}
 .calendar-intro,.calendar-meta,.calendar-legend{max-width:890px;margin-left:auto;margin-right:auto}
 .calendar-container{margin-left:auto;margin-right:auto}
 .calendar-container .month-calendar,.calendar-container .year-calendar{margin-left:auto;margin-right:auto}
