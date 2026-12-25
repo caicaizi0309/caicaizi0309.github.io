@@ -98,3 +98,11 @@ html,body.reader-body{height:100%;margin:0;overflow:hidden}
 .scan-side{height:100%;align-self:stretch;margin:0 auto}
 .transcript-entry{padding-left:5px;padding-right:24px}
 @media(max-width:750px){.transcript-entry{padding-left:3px;padding-right:13px}}
+
+/* v18: display all original sheets in the same frameless viewer. */
+.scan-sheet{gap:8px;align-items:center;justify-content:center;flex-wrap:nowrap;flex-direction:row}
+.scan-sheet img{min-width:0;flex:0 0 auto;user-select:none;-webkit-user-drag:none;cursor:default}
+.dialog-frame.zoomed .scan-sheet img{cursor:grab}
+.dialog-frame.panning .scan-sheet img{cursor:grabbing}
+.dialog-frame,.scan-sheet{scrollbar-width:none}
+.dialog-frame::-webkit-scrollbar,.scan-sheet::-webkit-scrollbar{display:none}

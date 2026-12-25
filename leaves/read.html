@@ -4,7 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4efe6"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="description" content="Leaves · 翻阅手写日记"><title>阅读日记 · Leaves</title>
-<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./site.css?v=17"><link rel="stylesheet" href="./reader.css?v=16">
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./site.css?v=18"><link rel="stylesheet" href="./reader.css?v=18">
+<link rel="stylesheet" href="./glass.css?v=18">
 </head>
 <body class="reader-body">
 <div class="reader-app">
@@ -26,7 +27,8 @@
 </main>
 <nav class="reader-pagination" aria-label="日记翻页"><button id="prevPage" type="button">← 上一页</button><span id="paginationDate">—</span><button id="nextPage" type="button">下一页 →</button></nav>
 </div>
-<dialog id="scanDialog" class="scan-dialog" aria-label="手写日记图片"><div class="dialog-toolbar"><button id="closeScan" type="button" aria-label="关闭原稿">×</button><div class="scan-zoom"><button id="zoomOut" type="button" aria-label="缩小图片">−</button><span id="zoomValue">100%</span><button id="zoomIn" type="button" aria-label="放大图片">＋</button></div></div><div id="scanFrame" class="dialog-frame"><div id="scanSheet" class="scan-sheet"><img id="scanImage" alt="日记手写照片" draggable="false"></div></div></dialog>
+<dialog id="scanDialog" class="scan-dialog" aria-label="手写日记图片"><div class="dialog-toolbar"><button id="closeScan" type="button" aria-label="关闭原稿">×</button><div class="scan-zoom"><button id="zoomOut" type="button" aria-label="缩小图片">−</button><span id="zoomValue">100%</span><button id="zoomIn" type="button" aria-label="放大图片">＋</button></div></div><div id="scanFrame" class="dialog-frame"><div id="scanSheet" class="scan-sheet"></div></div></dialog>
 <div class="reader-toast" id="toast" role="status"></div>
-<script type="module" src="./reader.js?v=17"></script>
+<script type="module" src="./reader.js?v=18"></script>
+<script type="module" src="./glass.js?v=18"></script>
 </body></html>

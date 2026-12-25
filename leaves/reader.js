@@ -32,47 +32,53 @@ function formatPageDate(page){
  return lang==='zh'?dates.map(d=>d.slice(5)).join('、')+' · '+dates[0].slice(0,4)+'年':dates.map(fmt).join(' · ');
 }
 function setZoom(n,center=true){
- state.zoom=Math.max(1,Math.min(3,Math.round(n*10)/10));
- const img=$('#scanImage'),frame=$('#scanFrame'),sheet=$('#scanSheet');
- const w=img.naturalWidth,h=img.naturalHeight;
+ state.zoom=Math.max(1,Math.min(4,Math.round(n*10)/10));
+ const frame=$('#scanFrame'),sheet=$('#scanSheet'),photos=[...sheet.querySelectorAll('img')];
  $('#zoomValue').textContent=Math.round(state.zoom*100)+'%';
- if(!w||!h)return;
- const availableWidth=Math.max(100,frame.clientWidth-36),availableHeight=Math.max(100,frame.clientHeight-36);
- const scale=Math.min(availableWidth/w,availableHeight/h);
- const newW=Math.max(1,Math.round(w*scale*state.zoom)),newH=Math.max(1,Math.round(h*scale*state.zoom));
- img.style.width=newW+'px';img.style.height=newH+'px';img.style.maxWidth='none';img.style.maxHeight='none';
- sheet.style.width=Math.max(frame.clientWidth,newW+36)+'px';
- sheet.style.height=Math.max(frame.clientHeight,newH+36)+'px';
+ $('#zoomOut').disabled=state.zoom<=1;$('#zoomIn').disabled=state.zoom>=4;
+ if(!photos.length)return;
+ const ratios=photos.map(p=>p.naturalWidth&&p.naturalHeight?p.naturalWidth/p.naturalHeight:.72);
+ const gap=8,pad=18,space=Math.max(50,frame.clientWidth-pad*2-gap*(photos.length-1));
+ const height=Math.min(Math.max(50,frame.clientHeight-pad*2),space/ratios.reduce((x,y)=>x+y,0))*state.zoom;
+ let total=gap*(photos.length-1);
+ photos.forEach((p,i)=>{const width=Math.round(height*ratios[i]);p.style.width=width+'px';p.style.height=Math.round(height)+'px';total+=width});
+ sheet.style.width=Math.max(frame.clientWidth,total+pad*2)+'px';
+ sheet.style.height=Math.max(frame.clientHeight,height+pad*2)+'px';
  frame.classList.toggle('zoomed',state.zoom>1);
  if(center){frame.scrollLeft=Math.max(0,(frame.scrollWidth-frame.clientWidth)/2);frame.scrollTop=Math.max(0,(frame.scrollHeight-frame.clientHeight)/2)}
 }
 const flowNodes=new Map();
-let suppressClick=0;
-let scanOrigin=null,scanToken=0;
+let suppressClick=0,scanOrigins=[],scanToken=0,viewerDragUntil=0;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function openScan(file,origin){
- const photo=$('#scanImage'),dialog=$('#scanDialog'),token=++scanToken;
- scanOrigin=origin;state.zoom=1;photo.style.visibility='hidden';
- dialog.showModal();$('#closeScan').focus({preventScroll:true});
- const ready=()=>{if(token!==scanToken||!dialog.open)return;setZoom(1);photo.style.visibility='visible';
-  if(reduced()||!origin)return;
-  const a=origin.getBoundingClientRect(),b=photo.getBoundingClientRect();
-  if(!b.width||!a.width)return;
-  photo.animate([{transform:'translate('+((a.left+a.width/2)-(b.left+b.width/2))+'px,'+((a.top+a.height/2)-(b.top+b.height/2))+'px) scale('+(a.width/b.width)+')',opacity:.7},{transform:'none',opacity:1}],{duration:390,easing:'cubic-bezier(.2,.8,.2,1)'});
- };
- photo.onload=ready;photo.onerror=()=>{photo.style.visibility='visible';toast(t('日记加载失败'))};photo.src=imageBase+file;
- if(photo.complete&&photo.naturalWidth){photo.onload=null;requestAnimationFrame(ready)}
+function morph(photo,origin,reverse=false){
+ const a=origin,b=photo.getBoundingClientRect();
+ if(!a?.width||!b.width)return null;
+ const shift='translate('+((a.left+a.width/2)-(b.left+b.width/2))+'px,'+((a.top+a.height/2)-(b.top+b.height/2))+'px) scale('+a.width/b.width+','+a.height/b.height+')';
+ const small={transform:shift,opacity:.55},large={transform:'none',opacity:1};
+ return photo.animate(reverse?[large,small]:[small,large],{duration:reverse?270:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:reverse?'forwards':'none'});
+}
+function openScan(card){
+ const dialog=$('#scanDialog'),sheet=$('#scanSheet'),token=++scanToken;
+ if(dialog.open)return;
+ scanOrigins=[...card.querySelectorAll('img')];const rects=scanOrigins.map(p=>p.getBoundingClientRect());
+ sheet.replaceChildren();state.zoom=1;viewerDragUntil=0;
+ const ready=scanOrigins.map((origin,i)=>{
+  const p=document.createElement('img');p.alt=origin.alt;p.draggable=false;p.style.visibility='hidden';
+  const loaded=new Promise(resolve=>{p.onload=resolve;p.onerror=resolve});p.src=origin.src;sheet.append(p);
+  return p.complete?Promise.resolve():loaded;
+ });
+ dialog.showModal();$('#closeScan').focus({preventScroll:true});setZoom(1);
+ Promise.all(ready).then(()=>{if(token!==scanToken||!dialog.open)return;setZoom(1);[...sheet.querySelectorAll('img')].forEach((p,i)=>{p.style.visibility='visible';if(!reduced())morph(p,rects[i]);if(!p.naturalWidth)toast(t('日记加载失败'))})});
 }
 function closeScan(){
- const dialog=$('#scanDialog'),photo=$('#scanImage');if(!dialog.open||dialog.dataset.closing)return;
+ const dialog=$('#scanDialog'),sheet=$('#scanSheet');if(!dialog.open||dialog.dataset.closing)return;
  ++scanToken;dialog.dataset.closing='1';
- const finish=()=>{dialog.close();delete dialog.dataset.closing;scanOrigin=null;};
- if(reduced()||!scanOrigin||state.zoom!==1||!scanOrigin.isConnected){finish();return}
- const a=scanOrigin.getBoundingClientRect(),b=photo.getBoundingClientRect();
- if(!a.width||!b.width){finish();return}
+ const finish=()=>{dialog.close();dialog.classList.remove('closing');delete dialog.dataset.closing;scanOrigins=[];sheet.replaceChildren()};
+ if(reduced()){finish();return}
  dialog.classList.add('closing');
- const anim=photo.animate([{transform:'none',opacity:1},{transform:'translate('+((a.left+a.width/2)-(b.left+b.width/2))+'px,'+((a.top+a.height/2)-(b.top+b.height/2))+'px) scale('+(a.width/b.width)+')',opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
- anim.finished.catch(()=>{}).then(()=>{dialog.classList.remove('closing');finish();anim.cancel()});
+ const animations=[...sheet.querySelectorAll('img')].map((p,i)=>state.zoom===1&&scanOrigins[i]?.isConnected?morph(p,scanOrigins[i].getBoundingClientRect(),true):null).filter(Boolean);
+ if(!animations.length)animations.push(sheet.animate([{opacity:1},{opacity:0,transform:'scale(.97)'}],{duration:220,easing:'ease-out'}));
+ Promise.allSettled(animations.map(a=>a.finished)).then(()=>{finish();animations.forEach(a=>a.cancel())});
 }
 let dragOffset=0,flowDragging=false;
 function renderFlow(offset=0,dragging=false){
@@ -91,7 +97,7 @@ function renderFlow(offset=0,dragging=false){
    else{for(const [k,file] of state.pages[j].files.entries()){
     const button=document.createElement('button');button.type='button';button.className='flow-paper';button.setAttribute('aria-label',t('浏览原稿')+' '+(k+1));
     const img=document.createElement('img');img.src=imageBase+file;img.alt=fmt(state.pages[j].date)+' · '+(k+1);img.draggable=false;button.append(img);card.append(button);
-    button.onclick=e=>{if(Date.now()<suppressClick)return;if(j===state.index){e.stopPropagation();openScan(file,img)}};
+    button.onclick=e=>{if(Date.now()<suppressClick)return;if(j===state.index){e.stopPropagation();openScan(card)}};
    }card.onclick=()=>{if(Date.now()>=suppressClick&&j!==state.index)goPage(j-state.index)};}
    flowNodes.set(j,card);track.append(card);
   }
@@ -222,7 +228,7 @@ function goPage(step){
 function bind(){
  $('#prevPage').onclick=()=>goPage(-1);$('#nextPage').onclick=()=>goPage(1);
  $('#zoomIn').onclick=()=>setZoom(state.zoom+.25);$('#zoomOut').onclick=()=>setZoom(state.zoom-.25);
- $('#scanImage').ondblclick=()=>setZoom(state.zoom===1?2:1);$('#closeScan').onclick=closeScan;$('#scanDialog').addEventListener('cancel',e=>{e.preventDefault();closeScan()});
+ $('#scanSheet').addEventListener('dblclick',e=>{if(e.target.matches('img'))setZoom(state.zoom===1?2:1)});$('#closeScan').onclick=closeScan;$('#scanDialog').addEventListener('cancel',e=>{e.preventDefault();closeScan()});
  $('#exportCorrections').onclick=exportCorrections;
 
  document.addEventListener('keydown',e=>{
@@ -239,8 +245,12 @@ function bind(){
  stage.addEventListener('pointermove',e=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!flowDragging){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;flowDragging=true;stage.setPointerCapture(e.pointerId)}e.preventDefault();const edge=(state.index===0&&dx>0)||(state.index===state.pages.length-1&&dx<0);dragOffset=Math.max(-stage.clientWidth*.65,Math.min(stage.clientWidth*.65,dx*(edge?.25:1)));renderFlow(dragOffset,true)});
  function endDrag(e,cancel=false){if(!start)return;const dx=e.clientX-start.x,elapsed=performance.now()-start.t,wasDragging=flowDragging;start=null;flowDragging=false;if(wasDragging){suppressClick=Date.now()+300;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);const step=!cancel&&(Math.abs(dx)>35||(Math.abs(dx)>15&&elapsed<180))?(dx<0?1:-1):0;dragOffset=0;if(step)goPage(step);renderFlow()}}
  stage.addEventListener('pointerup',e=>endDrag(e));stage.addEventListener('pointercancel',e=>endDrag(e,true));stage.addEventListener('lostpointercapture',e=>{if(start)endDrag(e,true)});
+ let outsideStart=null;
+ const dialog=$('#scanDialog');
+ dialog.addEventListener('pointerdown',e=>{outsideStart={x:e.clientX,y:e.clientY,outside:!e.target.closest('img,.dialog-toolbar button,.scan-zoom')}});
+ dialog.addEventListener('click',e=>{if(outsideStart?.outside&&Date.now()>viewerDragUntil&&Math.hypot(e.clientX-outsideStart.x,e.clientY-outsideStart.y)<9&&!e.target.closest('img,.dialog-toolbar button,.scan-zoom'))closeScan();outsideStart=null});
  let pan=null;frame.addEventListener('pointerdown',e=>{if(state.zoom<=1||e.pointerType!=='mouse'||e.button!==0)return;pan={x:e.clientX,y:e.clientY,l:frame.scrollLeft,t:frame.scrollTop,id:e.pointerId};frame.setPointerCapture(e.pointerId);frame.classList.add('panning')});
- frame.addEventListener('pointermove',e=>{if(!pan||e.pointerId!==pan.id)return;frame.scrollLeft=pan.l+pan.x-e.clientX;frame.scrollTop=pan.t+pan.y-e.clientY});
+ frame.addEventListener('pointermove',e=>{if(!pan||e.pointerId!==pan.id)return;if(Math.hypot(e.clientX-pan.x,e.clientY-pan.y)>6)viewerDragUntil=Date.now()+450;frame.scrollLeft=pan.l+pan.x-e.clientX;frame.scrollTop=pan.t+pan.y-e.clientY});
  const stopPan=()=>{pan=null;frame.classList.remove('panning')};frame.addEventListener('pointerup',stopPan);frame.addEventListener('pointercancel',stopPan);frame.addEventListener('lostpointercapture',stopPan);
  window.addEventListener('resize',()=>{renderFlow();layoutParagraphs();if($('#scanDialog').open)setZoom(state.zoom,false)});
 

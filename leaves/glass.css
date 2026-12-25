@@ -1,0 +1,23 @@
+/* v18: refractive glass on Chromium, reflective glass fallback everywhere. */
+.liquid-control{
+ --glass-rim:rgba(255,255,255,.94);
+ box-shadow:inset 0 1.4px 1.7px rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(255,255,255,.78),inset 0 4px 8px rgba(48,61,50,.075),0 5px 15px rgba(46,61,48,.095)!important;
+ border-color:rgba(255,255,255,.82)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(1.22)!important;
+ backdrop-filter:blur(12px) saturate(1.22)!important;
+}
+.liquid-control.liquid-refracts{
+ -webkit-backdrop-filter:blur(.65px) saturate(1.16) var(--liquid-lens)!important;
+ backdrop-filter:blur(.65px) saturate(1.16) var(--liquid-lens)!important;
+}
+.liquid-control:not(select):not(.save-local){
+ background:linear-gradient(168deg,rgba(255,255,255,.37) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.43) 100%)!important;
+}
+.liquid-control:is(.language-menu){background:linear-gradient(160deg,rgba(250,249,241,.79),rgba(234,240,229,.67))!important}
+.liquid-control:is(.mobile-nav){background:linear-gradient(160deg,rgba(250,248,241,.66),rgba(250,248,241,.39))!important}
+.reader-body .liquid-control:is(.dialog-toolbar button){background:linear-gradient(165deg,rgba(255,255,255,.75),rgba(238,243,231,.42))!important}
+.liquid-control:is(select){background-color:rgba(255,255,255,.22)!important}
+.liquid-control:is(button,a,select):hover:not(:disabled){box-shadow:inset 0 1.5px 2px #fff,inset 0 -1.5px 2px #ffffffda,inset 0 4px 8px #394b3914,0 6px 19px #334b3321!important}
+.liquid-control:is(button,a):active:not(:disabled){transform:scale(.97)}
+.liquid-control:is(.language-menu,.desktop-nav,.mobile-nav,.calendar-toggle) .active{background:linear-gradient(165deg,#ffffffb0,#ffffff50)}
+@media(prefers-reduced-motion:reduce){.liquid-control{transition:none!important}}
