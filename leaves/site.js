@@ -9,7 +9,12 @@ const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const countWords=text=>String(text||'').match(/[\p{Script=Han}]|[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)?.length||0;
 const latest=()=>[...state.entries].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
-function goReader(id,from){location.assign(linkLang('./read.html?entry='+encodeURIComponent(id)+'&from='+encodeURIComponent(from||getView())))}
+function goReader(id,from){
+ const view=from||getView(),params=new URLSearchParams({entry:id,from:view});
+ if(view==='calendar'){params.set('cal',state.mode==='month'?key(state.month).slice(0,7):String(state.year))}
+ if(view==='home'){try{sessionStorage.setItem('leaves.home.return',JSON.stringify({year:$('#yearFilter').value,sort:$('#sortOrder').value,scroll:window.scrollY}))}catch{}params.set('returnHome','1')}
+ location.assign(linkLang('./read.html?'+params.toString()))
+}
 function getView(){const v=location.hash.replace('#','');return ['home','search','calendar'].includes(v)?v:'home'}
 function nav(){
  const view=getView();$$('.view').forEach(v=>v.classList.toggle('active',v.id===view));
@@ -31,11 +36,13 @@ function renderHome(){
  });
  $('#archiveCount').textContent=msg('entries',{n:rows.length});
  $('#sortHint').textContent=t(({'date-desc':'最近的日记在上面','date-asc':'最早的日记在上面','length-desc':'文字较长的在上面','length-asc':'文字较短的在上面'})[sort]||'');
- const list=$('#timeline');list.replaceChildren();
+ const list=$('#timeline');list.replaceChildren();let group='';
  for(const e of rows){
+  const month=e.date.slice(0,7);
+  if(sort.startsWith('date')&&month!==group){group=month;const heading=document.createElement('h2');heading.className='timeline-month';heading.textContent=monthName(Number(month.slice(0,4)),Number(month.slice(5,7))-1,true);list.append(heading)}
   const shown=displayEntry(e);
   const b=document.createElement('button');b.className='timeline-item';b.type='button';
-  b.innerHTML='<div class="timeline-copy"><time class="time-label">'+esc(fmt(e.date))+' · '+msg('words',{n:countWords(shown.text)})+'</time><h3>'+esc(shown.title)+'</h3><p>'+esc(String(shown.text||'').replace(/\s+/g,' ').trim())+'</p><span class="open-more">'+esc(t('翻开这页 ↗'))+'</span></div>';
+  b.innerHTML='<div class="timeline-copy"><time class="time-label">'+esc(fmt(e.date))+' · '+msg('words',{n:countWords(shown.text)})+'</time><h3>'+esc(shown.title)+'</h3><p>'+esc(String(shown.text||'').replace(/\s+/g,' ').trim())+'</p></div><span class="timeline-arrow" aria-hidden="true">›</span>';
   b.onclick=()=>goReader(e.id,'home');list.append(b);
  }
  if(!rows.length)list.innerHTML='<p class="empty">'+esc(t('没有找到相应的日记。'))+'</p>';
@@ -50,6 +57,47 @@ function switchCalendar(mode){
  $('#monthMode').setAttribute('aria-pressed',String(mode==='month'));$('#yearMode').setAttribute('aria-pressed',String(mode==='year'));
  $('#monthCalendar').hidden=mode!=='month';$('#yearCalendar').hidden=mode!=='year';
  renderCalendar();
+}
+let calendarBusy=false,yearScroll=0;
+const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function calendarMorph(source,update,destination){
+ if(calendarBusy)return;
+ if(!source||reducedMotion()){update();return}
+ const first=source.getBoundingClientRect();
+ if(!first.width||!first.height){update();return}
+ calendarBusy=true;
+ const root=document.documentElement;
+ root.classList.add('calendar-morphing');
+ const done=()=>{root.classList.remove('calendar-morphing');calendarBusy=false};
+ const fallback=()=>{
+  update();const target=destination();
+  if(!target||!target.animate){done();return}
+  const last=target.getBoundingClientRect();
+  const sx=Math.max(.12,first.width/Math.max(1,last.width)),sy=Math.max(.12,first.height/Math.max(1,last.height));
+  const dx=first.left-last.left,dy=first.top-last.top;
+  const animation=target.animate([{transformOrigin:'top left',transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')',opacity:.72},{transformOrigin:'top left',transform:'none',opacity:1}],{duration:370,easing:'cubic-bezier(.22,.75,.2,1)'});
+  animation.finished.catch(()=>{}).finally(done);
+ };
+ if(typeof document.startViewTransition!=='function'){fallback();return}
+ source.style.viewTransitionName='calendar-focus';
+ try{
+  const transition=document.startViewTransition(()=>{
+   source.style.viewTransitionName='';
+   update();
+   const target=destination();if(target)target.style.viewTransitionName='calendar-focus';
+  });
+  transition.finished.catch(()=>{}).finally(()=>{source.style.viewTransitionName='';const target=destination();if(target)target.style.viewTransitionName='';done()});
+ }catch{source.style.viewTransitionName='';fallback()}
+}
+function showMonth(y,m,source){
+ if(calendarBusy)return;
+ yearScroll=window.scrollY;
+ calendarMorph(source,()=>{state.year=y;state.month=new Date(y,m,1);switchCalendar('month');window.scrollTo({top:0,behavior:'instant'})},()=>$('#monthCalendar'));
+}
+function showYear(){
+ if(calendarBusy||state.mode==='year')return;
+ const y=state.month.getFullYear(),m=state.month.getMonth();
+ calendarMorph($('#monthCalendar'),()=>{state.year=y;switchCalendar('year');const target=$('.mini-month[data-month="'+m+'"]');if(target){window.scrollTo({top:yearScroll,behavior:'instant'});const r=target.getBoundingClientRect();if(r.bottom<100||r.top>innerHeight-80)target.scrollIntoView({block:'center',behavior:'instant'})}},()=>$('.mini-month[data-month="'+m+'"]'));
 }
 function renderCalendar(){if(state.mode==='year')renderYear();else renderMonth()}
 function entriesOn(date){return state.entries.filter(e=>e.date===date)}
@@ -81,11 +129,12 @@ function renderYear(){
  const wrap=$('#miniMonths');wrap.replaceChildren();const today=key(new Date());
  for(let m=0;m<12;m++){
   const ym=y+'-'+String(m+1).padStart(2,'0'),inMonth=entries.filter(e=>e.date.startsWith(ym));
-  const month=document.createElement('section');month.className='mini-month';
+  const month=document.createElement('section');month.className='mini-month';month.dataset.month=String(m);
+  month.addEventListener('click',e=>{if(!e.target.closest('button'))showMonth(y,m,month)});
   const title=document.createElement('button');title.type='button';title.className='mini-title';
   const days=new Set(inMonth.map(e=>e.date)).size;
   title.innerHTML='<strong>'+esc(monthName(y,m))+'</strong>'+(days?'<small>'+esc(msg('days',{days}))+'</small>':'');
-  title.onclick=()=>{state.year=y;state.month=new Date(y,m,1);switchCalendar('month')};month.append(title);
+  title.onclick=()=>showMonth(y,m,month);month.append(title);
   const head=document.createElement('div');head.className='mini-header';head.innerHTML=weekdays.map(x=>'<span>'+x+'</span>').join('');month.append(head);
   const grid=document.createElement('div');grid.className='mini-grid';
   const offset=(new Date(y,m,1).getDay()+6)%7,last=new Date(y,m+1,0).getDate();
@@ -94,7 +143,7 @@ function renderYear(){
    const date=ym+'-'+String(d).padStart(2,'0'),has=entriesOn(date).length>0;
    const b=document.createElement('button');b.type='button';b.textContent=d;b.className=(has?'has ':'')+(date===today?'today':'');
    b.title=date+(has?' · '+t('有日记'):'');b.setAttribute('aria-label',b.title);if(date===today)b.setAttribute('aria-current','date');
-   b.onclick=()=>{if(has)openDay(date);else{state.month=new Date(y,m,1);switchCalendar('month')}};
+   b.onclick=()=>{if(has)openDay(date);else showMonth(y,m,month)};
    grid.append(b);
   }
   while(grid.children.length<42){const blank=document.createElement('span');blank.className='blank';blank.setAttribute('aria-hidden','true');grid.append(blank)}
@@ -147,7 +196,7 @@ function bind(){
  $$('[data-nav]').forEach(a=>a.addEventListener('click',()=>{if(getView()===a.dataset.nav)nav()}));
  $('#reload').onclick=()=>load(true);
  $('#yearFilter').onchange=renderHome;$('#sortOrder').onchange=renderHome;
- $('#monthMode').onclick=()=>switchCalendar('month');$('#yearMode').onclick=()=>{if(state.mode==='month')state.year=state.month.getFullYear();switchCalendar('year')};
+ $('#monthMode').onclick=()=>{if(state.mode==='year'){const m=state.month.getMonth();showMonth(state.year,m,$('.mini-month[data-month="'+m+'"]'))}};$('#yearMode').onclick=showYear;
  $('#prevMonth').onclick=()=>{state.month=new Date(state.month.getFullYear(),state.month.getMonth()-1,1);renderMonth()};
  $('#nextMonth').onclick=()=>{state.month=new Date(state.month.getFullYear(),state.month.getMonth()+1,1);renderMonth()};
  $('#prevYear').onclick=()=>{state.year--;renderYear()};$('#nextYear').onclick=()=>{state.year++;renderYear()};
@@ -166,6 +215,9 @@ async function load(notify=false){
   state.entries=json.entries.filter(e=>e.id&&e.date&&Array.isArray(e.pages)&&e.pages.length);
   if(state.entries.length){const date=latest()[0].date;state.month=new Date(date+'T12:00:00');state.year=state.month.getFullYear()}
   prepareYears();restoreSearch();renderHome();renderSearch();renderCalendar();nav();
+  if(!notify){const q=new URLSearchParams(location.search);const cal=q.get('cal');if(getView()==='calendar'&&/^\d{4}(-\d{2})?$/.test(cal||'')){const y=Number(cal.slice(0,4));state.year=y;if(cal.length===7){const m=Number(cal.slice(5,7))-1;if(m>=0&&m<12){state.month=new Date(y,m,1);switchCalendar('month')}else switchCalendar('year')}else switchCalendar('year')}
+  if(getView()==='home'&&q.get('returnHome')==='1'){try{const v=JSON.parse(sessionStorage.getItem('leaves.home.return')||'{}');if(v.year!==undefined)$('#yearFilter').value=v.year;if(v.sort)$('#sortOrder').value=v.sort;renderHome();window.scrollTo({top:v.scroll||0,behavior:'instant'})}catch{}}
+  if(q.has('cal')||q.has('returnHome')){q.delete('cal');q.delete('returnHome');history.replaceState(history.state,'',location.pathname+(q.size?'?'+q.toString():'')+location.hash)} }
   $('#status').textContent=msg('loaded',{n:state.entries.length});
   if(notify)$('#status').textContent=msg('updated',{n:state.entries.length});
  }catch(err){console.error(err);$('#status').textContent=t('读取失败，请检查网络后刷新')}

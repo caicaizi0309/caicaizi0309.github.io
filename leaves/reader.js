@@ -175,7 +175,8 @@ function bind(){
 async function load(){
  const query=new URLSearchParams(location.search);
  state.from=['home','search','calendar'].includes(query.get('from'))?query.get('from'):'home';
- $('#backLink').href=linkLang('./#'+state.from);
+ const backParams=new URLSearchParams();if(state.from==='calendar'&&/^\d{4}(-\d{2})?$/.test(query.get('cal')||''))backParams.set('cal',query.get('cal'));if(state.from==='home'&&query.get('returnHome')==='1')backParams.set('returnHome','1');
+ $('#backLink').href=linkLang('./'+(backParams.size?'?'+backParams.toString():'')+'#'+state.from);
  $('#backLink').querySelector('span').textContent=t(state.from==='calendar'?'返回日历':state.from==='search'?'返回搜索':'返回首页');
  try{
   const response=await fetch(dataURL+'?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);

@@ -189,3 +189,66 @@ html[lang="en-US"] .desktop-nav,html[lang="es-ES"] .desktop-nav{gap:14px}
  #calendar .day-grid button{font-size:13px}
 }
 @media(max-width:355px){#calendar .mini-months{grid-template-columns:1fr;max-width:280px;margin:0 auto}#calendar .mini-month{padding:13px 18px}#calendar .mini-grid button,#calendar .mini-grid .blank{font-size:12px}}
+
+/* v14 — gentle shared-element calendar zoom and quiet journal directory. */
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:260ms;animation-timing-function:cubic-bezier(.22,.75,.2,1)}
+::view-transition-old(root){animation:leaves-out 180ms ease both}
+::view-transition-new(root){animation:leaves-in 260ms cubic-bezier(.22,.75,.2,1) both}
+@keyframes leaves-out{to{opacity:0;transform:translateY(-4px)}}
+@keyframes leaves-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+html.calendar-morphing{scroll-behavior:auto}
+html.calendar-morphing::view-transition-group(root){animation-duration:370ms}
+html.calendar-morphing::view-transition-old(root){animation:leaves-calendar-fade-out 250ms ease both}
+html.calendar-morphing::view-transition-new(root){animation:leaves-calendar-fade-in 330ms ease both}
+::view-transition-group(calendar-focus){animation-duration:390ms;animation-timing-function:cubic-bezier(.22,.75,.2,1);z-index:3}
+::view-transition-old(calendar-focus){animation:leaves-calendar-fade-out 280ms ease both}
+::view-transition-new(calendar-focus){animation:leaves-calendar-fade-in 390ms ease both}
+@keyframes leaves-calendar-fade-out{to{opacity:0}}
+@keyframes leaves-calendar-fade-in{from{opacity:0}to{opacity:1}}
+#calendar .mini-month{cursor:pointer;transition:background .2s,box-shadow .2s}
+#calendar .mini-month:hover{background:rgba(255,255,255,.65);box-shadow:0 6px 20px rgba(74,85,65,.08)}
+#calendar .mini-grid button,#calendar .day-grid button{transition:background .16s,color .16s,transform .16s}
+#calendar .mini-grid button:active,#calendar .day-grid button:active{transform:scale(.87)}
+.reader-body .reading-main{animation:leaves-in 240ms cubic-bezier(.22,.75,.2,1) both}
+#home{position:relative;isolation:isolate;width:min(100%,850px);margin:0 auto}
+#home .home-ambient{position:absolute;z-index:-1;pointer-events:none;inset:0 -12px auto;height:520px;max-height:75vh;background:radial-gradient(ellipse at 30% 25%,rgba(169,187,157,.18),transparent 57%),radial-gradient(ellipse at 72% 45%,rgba(218,184,147,.17),transparent 55%);filter:blur(22px)}
+#home .home-directory{text-align:center;padding:42px 0 23px}
+#home .home-directory h1{font:500 clamp(27px,4vw,35px)/1.35 var(--serif);letter-spacing:2px;color:var(--green);margin:0}
+#home .home-filters{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+#home .home-filters select{width:auto;max-width:100%;min-width:0;height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.86);border-radius:999px;background:rgba(255,255,255,.48);box-shadow:0 3px 14px rgba(68,79,59,.045);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#home .list-caption{justify-content:center;border:0;padding:13px 0 0}
+#home .list-caption span:first-child{color:var(--muted)}
+#home .timeline{padding:12px 0 15px 20px}
+#home .timeline:before{left:5px;top:26px;bottom:34px;background:rgba(144,165,138,.28)}
+#home .timeline-month{position:relative;font:500 14px/1.5 var(--serif);color:var(--green);margin:20px 0 12px;padding:0 5px}
+#home .timeline-month:before{content:"";position:absolute;left:-19px;top:7px;width:9px;height:9px;border-radius:50%;background:#90a58a;border:2px solid var(--paper);box-shadow:0 0 0 2px rgba(144,165,138,.18)}
+#home .timeline-item{align-items:center;gap:14px;padding:21px 22px;margin:0 0 12px;border:1px solid rgba(255,255,255,.85);border-radius:19px;background:rgba(255,255,255,.43);box-shadow:0 4px 16px rgba(74,85,65,.045),inset 0 1px 0 rgba(255,255,255,.6);transition:background .2s,box-shadow .2s,transform .2s}
+#home .timeline-item:before{left:-18px;top:30px;width:7px;height:7px;background:#b9c7b2;border:1px solid var(--paper);box-shadow:none}
+#home .timeline-item:hover{background:rgba(255,255,255,.78);box-shadow:0 7px 23px rgba(74,85,65,.07);transform:translateY(-1px)}
+#home .timeline-item:active{transform:scale(.993)}
+#home .timeline-copy{flex:1;min-width:0;width:auto}
+#home .timeline-item h3{font:500 19px/1.5 var(--serif);margin:8px 0 7px}
+#home .timeline-item p{font-size:13px;line-height:1.85;max-width:none;width:100%}
+#home .timeline-arrow{flex:none;color:var(--sage);font:25px/1 var(--sans);transition:transform .2s}
+#home .timeline-item:hover .timeline-arrow{transform:translateX(3px)}
+@media(max-width:750px){
+ #home .home-directory{padding:31px 0 20px}
+ #home .home-directory h1{font-size:29px}
+ #home .home-filters{gap:7px}
+ #home .home-filters select{height:38px;font-size:12px;padding:0 10px}
+ #home .timeline{padding-left:15px}
+ #home .timeline:before{left:3px}
+ #home .timeline-month{margin:17px 0 10px;padding-left:3px}
+ #home .timeline-month:before{left:-15px}
+ #home .timeline-item{padding:16px 14px;gap:9px;border-radius:16px}
+ #home .timeline-item:before{left:-15px;top:25px}
+ #home .timeline-item h3{font-size:16px;margin:6px 0}
+ #home .timeline-item p{font-size:12px;line-height:1.75}
+ #home .timeline-arrow{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+ #home .timeline-item:hover,#home .timeline-item:active,#home .timeline-item:hover .timeline-arrow,#calendar .mini-grid button:active,#calendar .day-grid button:active{transform:none}
+ .reader-body .reading-main{animation:none!important}
+}

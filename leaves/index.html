@@ -8,7 +8,7 @@
 <title>Leaves · 日记档案</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./site.css?v=13">
+<link rel="stylesheet" href="./site.css?v=14">
 </head>
 <body>
 <div class="shell">
@@ -23,7 +23,7 @@
 </header>
 <main>
 <section class="view active" id="home">
-<div class="section-intro home-directory"><p class="overline">ALL THE PAGES</p><h1>时光的目录</h1><p class="subtle">从最近的一页，慢慢往回翻。</p></div>
+<div class="home-ambient" aria-hidden="true"></div><div class="section-intro home-directory"><h1>时光的目录</h1></div>
 <div class="archive-filters home-filters">
 <select id="yearFilter" aria-label="按年份筛选"><option value="">所有年份</option></select>
 <select id="sortOrder" aria-label="排序方式">
@@ -31,7 +31,7 @@
 <option value="length-desc">字数：多 → 少</option><option value="length-asc">字数：少 → 多</option>
 </select>
 </div>
-<div class="list-caption"><span id="archiveCount">全部日记</span><span id="sortHint">最近的日记在上面</span></div>
+<div class="list-caption"><span id="archiveCount">全部日记</span><span id="sortHint" hidden></span></div>
 <div id="timeline" class="timeline"></div>
 </section>
 <section class="view" id="search">
@@ -78,6 +78,6 @@
 <footer class="site-footer"><span>leaves. <small>© a handwritten life</small></span><span id="status">正在读取日记…</span></footer>
 </div>
 <nav class="mobile-nav" aria-label="移动端导航"><a href="#home" data-nav="home" class="active"><b>⌂</b>首页</a><a href="#search" data-nav="search"><b>⌕</b>搜索</a><a href="#calendar" data-nav="calendar"><b>▦</b>日历</a></nav>
-<script type="module" src="./site.js?v=13"></script>
+<script type="module" src="./site.js?v=14"></script>
 </body>
 </html>
