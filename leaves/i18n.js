@@ -7,6 +7,12 @@ export const lang=supported.includes(requested)?requested:supported.includes(sav
 export const locale={zh:'zh-CN',en:'en-US',es:'es-ES'}[lang];
 try{localStorage.setItem('leaves.language',lang)}catch{}
 const pairs={
+'HANDWRITTEN PAGES':['HANDWRITTEN PAGES','PÁGINAS MANUSCRITAS'],
+'浏览原稿':['View original','Ver original'],
+'关闭原稿':['Close original','Cerrar original'],
+'原稿':['original scans','imágenes originales'],
+'原稿未完，待补下一页。':['The original continues on a page not yet uploaded.','El original continúa en una página aún no subida.'],
+'部分手写内容尚待人工校对，请以下方原稿为准。':['Some handwritten passages still need checking. Please refer to the originals below.','Algunos pasajes aún requieren revisión. Consulta los originales de abajo.'],
 'FIND A MEMORY':['FIND A MEMORY','ENCUENTRA UN RECUERDO'],
 '寻找回忆':['Find a memory','Buscar un recuerdo'],
 '用一个词，找到曾经写下的日子。':['Find a day you once wrote about, with just a word.','Encuentra un día que escribiste con una sola palabra.'],

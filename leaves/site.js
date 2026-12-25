@@ -1,4 +1,4 @@
-import {lang,t,msg,formatDate,monthName,yearName,weekdays,linkLang,localizeStatic,loadTranslations,displayEntry,searchVariants} from './i18n.js?v=11';
+import {lang,t,msg,formatDate,monthName,yearName,weekdays,linkLang,localizeStatic,loadTranslations,displayEntry,searchVariants} from './i18n.js?v=15';
 // Leaves v6: browsing and calendar only. All journal authoring happens offline.
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
