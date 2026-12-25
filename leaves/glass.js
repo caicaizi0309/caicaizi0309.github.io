@@ -1,5 +1,5 @@
 // Refract the live backdrop through a rounded convex rim. No external dependencies.
-const selector='.desktop-nav,.mobile-nav,#languageButton,.language-menu,.header-actions .refresh,.home-filters select,.search-filter,.search-field,.calendar-toggle,.calendar-arrow,.reader-back,.edit-entry,.edit-actions button,.correction-buttons button,.reader-pagination button,.dialog-toolbar button';
+const selector='.desktop-nav,.mobile-nav,#languageButton,.language-menu,.header-actions .refresh,.filter-trigger,.filter-menu,.search-filter,.search-field,.calendar-toggle,.calendar-arrow,.reader-back,.edit-entry,.edit-actions button,.correction-buttons button,.reader-pagination button,.dialog-toolbar button';
 const NS='http://www.w3.org/2000/svg';
 const supported=CSS.supports('backdrop-filter','url("#leaves-lens")')&&/(Chrome|Chromium|Edg)\//.test(navigator.userAgent)&&!/iPhone|iPad|iPod/.test(navigator.userAgent);
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.cssText='position:fixed;left:0;top:0;pointer-events:none;overflow:hidden';

@@ -17,12 +17,14 @@ function goReader(id,from){
 }
 function getView(){const v=location.hash.replace('#','');return ['home','search','calendar'].includes(v)?v:'home'}
 function nav(){
+ closeFilters();
  const view=getView();$$('.view').forEach(v=>v.classList.toggle('active',v.id===view));
  $$('[data-nav]').forEach(v=>{v.classList.toggle('active',v.dataset.nav===view);if(v.tagName==='A'&&v.closest('nav'))v.setAttribute('aria-current',v.dataset.nav===view?'page':'false')});
  if(view==='home')renderHome();if(view==='search')renderSearch();if(view==='calendar')switchCalendar('year');
  window.scrollTo({top:0,behavior:'instant'});
 }
 function renderHome(){
+ syncFilters();
  const year=$('#yearFilter').value,sort=$('#sortOrder').value;
  const rows=state.entries.filter(e=>!year||e.date.startsWith(year));
  const dateOrder=(a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id);
@@ -176,6 +178,7 @@ const searchStorage='leaves.search.v1';
 function saveSearch(){try{sessionStorage.setItem(searchStorage,JSON.stringify({q:$('#globalSearch').value,year:$('#searchYear').value,date:$('#searchDate').value}))}catch{}}
 function restoreSearch(){try{const v=JSON.parse(sessionStorage.getItem(searchStorage)||'{}');$('#globalSearch').value=v.q||'';$('#searchYear').value=v.year||'';$('#searchDate').value=v.date||''}catch{}}
 function renderSearch(){
+ syncFilters();
  const q=flatten($('#globalSearch').value),year=$('#searchYear').value,date=$('#searchDate').value,results=$('#searchResults');results.replaceChildren();saveSearch();
  const active=Boolean(q||year||date);$('#search').classList.toggle('has-query',active);$('#clearSearch').hidden=!active;
  if(!active){$('#searchCount').textContent='';return}
@@ -222,4 +225,40 @@ async function load(notify=false){
   if(notify)$('#status').textContent=msg('updated',{n:state.entries.length});
  }catch(err){console.error(err);$('#status').textContent=t('读取失败，请检查网络后刷新')}
 }
-localizeStatic();bind();load();
+
+const filterMenus=new Map();
+function syncFilters(){for(const menu of filterMenus.values())menu.sync()}
+function closeFilters(){for(const menu of filterMenus.values())menu.close()}
+function enhanceFilters(){
+ for(const id of ['yearFilter','sortOrder','searchYear']){
+  const select=document.getElementById(id);if(!select)continue;
+  const root=document.createElement('div');root.className='filter-select';
+  const trigger=document.createElement('button');trigger.type='button';trigger.id=id+'Button';trigger.className='filter-trigger';trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',id+'Menu');
+  trigger.innerHTML='<span class="filter-label"></span><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>';
+  const menu=document.createElement('div');menu.id=id+'Menu';menu.className='filter-menu language-menu';menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-labelledby',trigger.id);
+  select.after(root);root.append(trigger,menu);select.hidden=true;select.tabIndex=-1;
+  let signature='';
+  function sync(){
+   const options=[...select.options],selected=select.selectedOptions[0];
+   trigger.querySelector('.filter-label').textContent=selected?.textContent||'';
+   trigger.setAttribute('aria-label',select.getAttribute('aria-label')+': '+(selected?.textContent||''));
+   const next=JSON.stringify(options.map(o=>[o.value,o.textContent,o.disabled]));
+   if(next!==signature){signature=next;menu.replaceChildren();for(const opt of options){
+    const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitemradio');b.dataset.value=opt.value;b.disabled=opt.disabled;b.append(document.createTextNode(opt.textContent));const check=document.createElement('span');check.textContent='✓';check.setAttribute('aria-hidden','true');b.append(check);
+    b.onclick=()=>{select.value=opt.value;close(true);sync();select.dispatchEvent(new Event('change',{bubbles:true}))};menu.append(b);
+   }}
+   for(const b of menu.querySelectorAll('button'))b.setAttribute('aria-checked',String(b.dataset.value===select.value));
+  }
+  function close(focus=false){menu.hidden=true;root.classList.remove('menu-open');trigger.setAttribute('aria-expanded','false');if(focus)trigger.focus({preventScroll:true})}
+  function open(){closeFilters();sync();menu.hidden=false;root.classList.add('menu-open');trigger.setAttribute('aria-expanded','true');(menu.querySelector('[aria-checked="true"]:not(:disabled)')||menu.querySelector('button:not(:disabled)'))?.focus({preventScroll:true})}
+  trigger.onclick=()=>menu.hidden?open():close(true);
+  trigger.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open()}});
+  menu.addEventListener('keydown',e=>{const opts=[...menu.querySelectorAll('button:not(:disabled)')];let i=opts.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();close(true)}else if(e.key==='Tab'){close(true)}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)&&opts.length){e.preventDefault();i=e.key==='Home'?0:e.key==='End'?opts.length-1:(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts[i].focus()}});
+  root.addEventListener('focusout',e=>{if(e.relatedTarget&&!root.contains(e.relatedTarget))close()});
+  select.addEventListener('change',sync);
+  filterMenus.set(id,{sync,close});sync();
+ }
+ document.addEventListener('pointerdown',e=>{for(const [id,menu] of filterMenus)if(!e.target.closest('#'+id+'Button,#'+id+'Menu'))menu.close()});
+}
+
+localizeStatic();enhanceFilters();bind();load();
