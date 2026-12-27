@@ -1,0 +1,78 @@
+
+/* v24 — editorial controls. Quiet paper surfaces, no optical effects. */
+html[data-wallpaper]{
+ --ui-paper:#f8f7f0;--ui-hover:#eeeee5;--ui-active:#e1e7dc;
+ --ui-ink:#34483a;--ui-line:#53654e30;--ui-shadow:0 8px 26px #263a2d18;
+}
+html[data-wallpaper] :is(.filter-trigger,#languageButton,.wallpaper-button,.header-actions .refresh,.reader-back,.edit-entry,.edit-actions button,.correction-buttons button,#calendar .calendar-arrow,.dialog-toolbar button){
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ background:var(--ui-paper);border:1px solid var(--ui-line);border-radius:8px;
+ box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ color:var(--ui-ink)!important;font-weight:500!important;text-decoration:none!important;
+ transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+html[data-wallpaper] :is(.filter-trigger,#languageButton){min-height:38px;padding:0 12px;gap:13px}
+html[data-wallpaper] :is(.filter-trigger,#languageButton) svg{width:14px;height:14px;stroke-width:1.55}
+html[data-wallpaper] :is(.filter-trigger,#languageButton)[aria-expanded=true]{background:var(--ui-hover);border-color:#6a7b6470}
+html[data-wallpaper] :is(.wallpaper-button,.header-actions .refresh){width:35px;height:35px;padding:0;border-color:transparent;background:transparent}
+html[data-wallpaper] :is(.wallpaper-button,.header-actions .refresh) svg{stroke-width:1.65}
+html[data-wallpaper] :is(.filter-trigger,#languageButton,.wallpaper-button,.header-actions .refresh,.reader-back,.edit-entry,.edit-actions button,.correction-buttons button,#calendar .calendar-arrow,.dialog-toolbar button):hover:not(:disabled){background:var(--ui-hover);border-color:var(--ui-line);box-shadow:none}
+html[data-wallpaper] :is(button,a):focus-visible{outline:2px solid #637d65;outline-offset:3px}
+html[data-wallpaper] .language-menu{
+ background:var(--ui-paper);border:1px solid var(--ui-line);border-radius:10px;
+ padding:5px;box-shadow:var(--ui-shadow);backdrop-filter:none;-webkit-backdrop-filter:none;
+ min-width:148px;animation:paper-menu .18s ease-out;
+}
+@keyframes paper-menu{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+html[data-wallpaper] .language-menu button{
+ min-height:37px;border-radius:5px;padding:9px 11px;font-weight:400!important;
+ color:var(--ui-ink)!important;box-shadow:none;border:0;background:transparent;
+}
+html[data-wallpaper] .language-menu button[aria-checked=true]{background:var(--ui-active);font-weight:500!important}
+html[data-wallpaper] .language-menu button:hover{background:var(--ui-hover)}
+html[data-wallpaper] .language-menu button span{font-size:12px;color:#536d52}
+html[data-wallpaper] .desktop-nav{
+ background:none;border:0;border-radius:0;padding:0;gap:12px;box-shadow:none;
+ backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html[data-wallpaper] .desktop-nav a{position:relative;padding:10px 12px;border-radius:0;background:none;box-shadow:none;font-weight:400!important}
+html[data-wallpaper] .desktop-nav a.active{background:none;box-shadow:none;font-weight:600!important}
+html[data-wallpaper] .desktop-nav a.active::after{display:block!important;content:"";position:absolute;left:12px;right:12px;bottom:2px;height:1.5px;background:#577057;border-radius:1px}
+html[data-wallpaper] .desktop-nav a:hover{background:#f8f7f045}
+html[data-wallpaper] .desktop-nav svg{width:17px;height:17px;stroke-width:1.55}
+html[data-wallpaper] #search .search-field{
+ background:#f8f7f0ed;border:1px solid var(--ui-line);border-radius:13px;
+ box-shadow:0 4px 16px #263a2d0d;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html[data-wallpaper] #search .search-field:focus-within{border-color:#718570;box-shadow:0 0 0 2px #71857024}
+html[data-wallpaper] #search .search-filter{
+ background:var(--ui-paper);border:1px solid var(--ui-line);border-radius:8px;
+ box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html[data-wallpaper] #search .clear-search{border-radius:6px;background:var(--ui-hover);box-shadow:none}
+html[data-wallpaper] #calendar .calendar-toggle{
+ background:var(--ui-paper);border:1px solid var(--ui-line);border-radius:8px;
+ padding:3px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html[data-wallpaper] #calendar .calendar-toggle button{border-radius:5px;font-weight:400!important;box-shadow:none}
+html[data-wallpaper] #calendar .calendar-toggle button.active{background:var(--ui-active);font-weight:550!important}
+html[data-wallpaper] .reader-pagination{border-radius:10px!important;box-shadow:none!important}
+html[data-wallpaper] .reader-pagination button{border-radius:6px!important;font-weight:500!important}
+html[data-wallpaper] .reader-body .save-local{background:#48634e;color:#fff!important}
+html[data-wallpaper] .dialog-toolbar .scan-zoom{background:#f8f7f0;border-radius:10px;backdrop-filter:none}
+html[data-wallpaper] .dialog-toolbar #zoomValue{color:#34483a}
+html[data-wallpaper] .dialog-toolbar button{font-size:22px;line-height:1}
+@media(max-width:750px){
+ html[data-wallpaper] .mobile-nav{border-radius:14px!important;box-shadow:0 4px 14px #263a2d15!important;padding:4px}
+ html[data-wallpaper] .mobile-nav a{border-radius:8px;font-weight:400!important}
+ html[data-wallpaper] .mobile-nav a.active{font-weight:550!important}
+ html[data-wallpaper] .mobile-nav svg{stroke-width:1.55}
+ html[data-wallpaper] :is(.wallpaper-button,.header-actions .refresh){width:31px;height:33px}
+ html[data-wallpaper] #languageButton{min-width:76px;min-height:34px;height:34px;padding:0 9px;gap:7px}
+ html[data-wallpaper] .filter-trigger{min-height:36px;padding:0 10px;gap:9px}
+}
+@media(max-width:355px){html[data-wallpaper] :is(.wallpaper-button,.header-actions .refresh){width:27px}html[data-wallpaper] #languageButton{min-width:70px;padding:0 7px}}
+@media(prefers-reduced-motion:reduce){html[data-wallpaper] .language-menu{animation:none}}
+
+html[data-wallpaper] .reader-body .save-local:hover:not(:disabled){background:#3c5843;color:#fff!important;border-color:#3c5843}
+@media(max-width:750px){html[data-wallpaper] .mobile-nav a:not(.active){background:transparent!important;box-shadow:none!important}}
