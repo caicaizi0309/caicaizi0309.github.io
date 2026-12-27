@@ -1,8 +1,8 @@
 
 /* v20: a quiet photograph, with reading surfaces that keep strong contrast. */
-html[data-wallpaper="harbour"]{background:#dbe6e9}
+html[data-wallpaper="harbour"]{background:#dbe6e9 fixed;background-image:linear-gradient(180deg,rgba(247,248,241,.35),rgba(246,246,238,.43) 28%,rgba(247,245,237,.58) 58%,rgba(247,244,235,.76) 100%),url("./wallpaper-harbour-clear.webp");background-position:center;background-size:cover;background-repeat:no-repeat;background-attachment:fixed}
 html[data-wallpaper="harbour"] body{background:transparent}
-html[data-wallpaper="harbour"] body::before{content:"";position:fixed;inset:0;z-index:-10;pointer-events:none;background:linear-gradient(180deg,rgba(247,247,240,.58),rgba(246,244,236,.77) 60%,rgba(244,241,230,.82)),url("./wallpaper-harbour.webp") center center/cover no-repeat;transform:translateZ(0)}
+html[data-wallpaper="harbour"] body::before{content:none}
 html[data-wallpaper="harbour"] .shell{position:relative}
 html[data-wallpaper="harbour"] .site-header{border-color:#fff8}
 html[data-wallpaper="harbour"] :is(.time-label,.entry-topline time){color:#80563e}
@@ -14,7 +14,8 @@ html[data-wallpaper="harbour"] #home .timeline-month{color:#304c3a}
 html[data-wallpaper="harbour"] #search .search-result,html[data-wallpaper="harbour"] #calendar .mini-month,html[data-wallpaper="harbour"] #calendar .month-calendar{background:rgba(255,253,247,.86)}
 html[data-wallpaper="harbour"] #search .search-result:hover{background:#fffdf7}
 html[data-wallpaper="harbour"] #search .search-main-input input::placeholder{color:#46594e;opacity:1}
-html[data-wallpaper="harbour"] .reader-app{background:radial-gradient(ellipse at 50% 42%,rgba(250,248,241,.83) 0%,rgba(250,248,241,.64) 43%,transparent 76%)}
+html[data-wallpaper="harbour"]:has(body.reader-body){background-image:linear-gradient(180deg,rgba(250,248,241,.76),rgba(250,248,241,.84) 48%,rgba(249,247,239,.69) 100%),url("./wallpaper-harbour-clear.webp")}
+html[data-wallpaper="harbour"] .reader-app{background:none}
 html[data-wallpaper="harbour"] .entry-transcripts .lyric-paragraph:not(.is-focus){color:#263c2e}
 html[data-wallpaper="harbour"] .review-note,html[data-wallpaper="harbour"] .people-note{color:#4c584c}
 html[data-wallpaper="harbour"] .entry-heading h2,html[data-wallpaper="harbour"] .transcript-copy{color:#22382b}
@@ -36,3 +37,15 @@ html[data-wallpaper="harbour"] .entry-heading h2,html[data-wallpaper="harbour"] 
  .reader-body .reader-pagination{padding:3px 4px;border-radius:24px}
 }
 @media(max-width:355px){.site-header{gap:4px}.header-actions{gap:4px}.brand strong{font-size:20px}.brand-symbol{font-size:21px}.wallpaper-button,.header-actions .refresh{width:29px;height:29px}#languageButton{min-width:72px;padding:0 8px;gap:5px}}
+
+/* One viewport-wide background, no rectangular local gradient overlays. */
+html[data-wallpaper="harbour"] :is(.home-ambient,.search-ambient,.calendar-ambient){display:none!important}
+html[data-wallpaper="harbour"] :is(#home,#search,#calendar,#search .search-hero){isolation:auto}
+html[data-wallpaper="harbour"] .view.active{animation:none}
+html[data-wallpaper="harbour"] .reader-body .reading-main{animation:none}
+html[data-wallpaper="harbour"] #search h1{color:#304a3d;text-shadow:0 1px 10px #faf8f1a0}
+html[data-wallpaper="harbour"] #search .search-main-input input::placeholder{color:#304338}
+html[data-wallpaper="harbour"] #search .search-filter{color:#34483a}
+html[data-wallpaper="harbour"] :is(.filter-trigger,#languageButton,.desktop-nav,.calendar-toggle){color:#294735}
+html[data-wallpaper="harbour"] #home .timeline-item{background:rgba(255,253,247,.91)}
+html[data-wallpaper="harbour"] #calendar :is(.mini-month,.month-calendar){background:rgba(255,253,247,.92)}

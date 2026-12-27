@@ -1,23 +1,22 @@
-/* v18: refractive glass on Chromium, reflective glass fallback everywhere. */
+/* v21: transparent optical center, directional highlights and a soft shadow. */
 .liquid-control{
- --glass-rim:rgba(255,255,255,.94);
- box-shadow:inset 0 1.4px 1.7px rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(255,255,255,.78),inset 0 4px 8px rgba(48,61,50,.075),0 5px 15px rgba(46,61,48,.095)!important;
- border-color:rgba(255,255,255,.82)!important;
- -webkit-backdrop-filter:blur(12px) saturate(1.22)!important;
- backdrop-filter:blur(12px) saturate(1.22)!important;
+ --glass-tint:linear-gradient(155deg,rgba(255,255,255,.24),rgba(255,255,255,.09) 43%,rgba(255,255,255,.12) 67%,rgba(255,255,255,.32));
+ border-color:transparent!important;
+ background:var(--glass-specular,none) center/100% 100% no-repeat,var(--glass-tint)!important;
+ box-shadow:inset 0 0 0 .65px rgba(63,80,70,.13),inset 0 3px 9px rgba(60,75,65,.075),0 5px 14px rgba(31,49,40,.12)!important;
+ backdrop-filter:blur(9px) saturate(1.22)!important;-webkit-backdrop-filter:blur(9px) saturate(1.22)!important;
 }
 .liquid-control.liquid-refracts{
- -webkit-backdrop-filter:blur(.65px) saturate(1.16) var(--liquid-lens)!important;
- backdrop-filter:blur(.65px) saturate(1.16) var(--liquid-lens)!important;
+ backdrop-filter:blur(.8px) saturate(1.24) var(--liquid-lens)!important;
+ -webkit-backdrop-filter:blur(.8px) saturate(1.24) var(--liquid-lens)!important;
 }
-.liquid-control:not(select):not(.save-local){
- background:linear-gradient(168deg,rgba(255,255,255,.37) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.43) 100%)!important;
-}
-.liquid-control:is(.language-menu){background:linear-gradient(160deg,rgba(250,249,241,.79),rgba(234,240,229,.67))!important}
-.liquid-control:is(.mobile-nav){background:linear-gradient(160deg,rgba(250,248,241,.66),rgba(250,248,241,.39))!important}
-.reader-body .liquid-control:is(.dialog-toolbar button){background:linear-gradient(165deg,rgba(255,255,255,.75),rgba(238,243,231,.42))!important}
-.liquid-control:is(select){background-color:rgba(255,255,255,.22)!important}
-.liquid-control:is(button,a,select):hover:not(:disabled){box-shadow:inset 0 1.5px 2px #fff,inset 0 -1.5px 2px #ffffffda,inset 0 4px 8px #394b3914,0 6px 19px #334b3321!important}
-.liquid-control:is(button,a):active:not(:disabled){transform:scale(.97)}
-.liquid-control:is(.language-menu,.desktop-nav,.mobile-nav,.calendar-toggle) .active{background:linear-gradient(165deg,#ffffffb0,#ffffff50)}
+.liquid-control:is(.language-menu,.filter-menu){--glass-tint:linear-gradient(155deg,rgba(252,250,243,.84),rgba(240,244,233,.76))}
+.reader-body .liquid-control:is(.dialog-toolbar button){--glass-tint:linear-gradient(155deg,#fcfcf6cd,#edf3e6a0)}
+.liquid-control:is(button,a):hover:not(:disabled){--glass-tint:linear-gradient(155deg,#ffffff66,#ffffff20 45%,#ffffff58);box-shadow:inset 0 0 0 .65px #4d625526,inset 0 3px 9px #3c4b4117,0 7px 19px #233e3029!important}
+.liquid-control:is(button,a):active:not(:disabled){transform:scale(.96);--glass-tint:linear-gradient(155deg,#ffffff80,#ffffff2a 50%,#ffffff60)}
+.liquid-control:is(.language-menu,.desktop-nav,.calendar-toggle) .active{background:linear-gradient(165deg,#ffffffb0,#ffffff50)}
+/* Search styles are intentionally explicit; otherwise older focus rules restore a flat fill. */
+#search .search-field.liquid-control{--glass-tint:linear-gradient(155deg,#fff5,#ffffff1c 45%,#ffffff50);border-color:transparent!important}
+#search .search-field.liquid-control:focus-within{box-shadow:inset 0 0 0 1px #365b4650,0 6px 20px #233e3024!important}
+#search .search-main-input input{color:#243c30}
 @media(prefers-reduced-motion:reduce){.liquid-control{transition:none!important}}
