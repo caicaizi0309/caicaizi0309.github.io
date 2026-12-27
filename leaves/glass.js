@@ -12,7 +12,7 @@ function makeLens(w,h,r){
  const cw=Math.min(w,768),ch=Math.min(h,400),lens=document.createElement('canvas'),shine=document.createElement('canvas');
  lens.width=shine.width=cw;lens.height=shine.height=ch;
  const ctx=lens.getContext('2d'),sc=shine.getContext('2d'),map=ctx.createImageData(cw,ch),light=sc.createImageData(cw,ch);
- const rim=Math.min(25,h*.46,w*.46),thickness=Math.min(49,h*.88),maxShift=thickness*.82,ior=1.50;
+ const rim=Math.min(25,h*.46,w*.46),thickness=Math.min(49,h*.88),maxShift=thickness*.48,ior=1.50;
  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
   const px=(x+.5)*w/cw-w/2,py=(y+.5)*h/ch-h/2;
   const qx=Math.abs(px)-w/2+r,qy=Math.abs(py)-h/2+r,ox=Math.max(qx,0),oy=Math.max(qy,0),len=Math.hypot(ox,oy);
@@ -23,7 +23,7 @@ function makeLens(w,h,r){
   const slope=(thickness/rim)*v**3/Math.max(.025,z**3);
   const incidence=Math.atan(slope),transmitted=Math.asin(Math.sin(incidence)/ior);
   const travel=thickness*(.55+.45*z);
-  const shift=Math.min(maxShift,travel*Math.tan(incidence-transmitted))*smooth(-.7,1.3,d);
+  const shift=Math.min(maxShift,travel*Math.tan(incidence-transmitted)*.62)*smooth(-.7,1.3,d);
   const k=(y*cw+x)*4;
   map.data[k]=Math.round(127.5-127.5*nx*shift/maxShift);map.data[k+1]=Math.round(127.5-127.5*ny*shift/maxShift);map.data[k+2]=128;map.data[k+3]=255;
   // Two opposing reflections, not a constant white outline.
@@ -32,7 +32,7 @@ function makeLens(w,h,r){
   const edge=Math.exp(-(((d-1.65)/1.4)**2)),shoulder=Math.exp(-(((d-rim*.28)/(rim*.23))**2));
   const bright=clamp(edge*(.8*topLight**3+.52*bottomLight**5)+shoulder*(.30*topLight**4+.17*bottomLight**3)+f*.08);
   const shade=clamp(shoulder*.17*Math.max(0,.40*nx+.92*ny)*(1-bottomLight**6));
-  const alpha=clamp(bright+shade)*smooth(-.6,.5,d);
+  const alpha=clamp(bright*.55+shade*.65)*smooth(-.6,.5,d);
   const tone=alpha?Math.round((255*bright+42*shade)/Math.max(.0001,bright+shade)):255;
   light.data[k]=tone;light.data[k+1]=Math.min(255,tone+3);light.data[k+2]=Math.min(255,tone+5);light.data[k+3]=Math.round(alpha*255);
  }

@@ -20,3 +20,17 @@
 #search .search-field.liquid-control:focus-within{box-shadow:inset 0 0 0 1px #365b4650,0 6px 20px #233e3024!important}
 #search .search-main-input input{color:#243c30}
 @media(prefers-reduced-motion:reduce){.liquid-control{transition:none!important}}
+
+/* v22: a single glass material; soften the optics, not the legibility. */
+.liquid-control{
+ --glass-tint:linear-gradient(155deg,#f9faf24d,#f6f8ed26 46%,#edf1e545 100%);
+ box-shadow:inset 0 0 0 .65px #4a63521c,0 3px 10px #354b3b10!important;
+ backdrop-filter:blur(10px) saturate(.95)!important;-webkit-backdrop-filter:blur(10px) saturate(.95)!important;
+}
+.liquid-control.liquid-refracts{backdrop-filter:blur(2.2px) saturate(.95) var(--liquid-lens)!important;-webkit-backdrop-filter:blur(2.2px) saturate(.95) var(--liquid-lens)!important}
+.liquid-control:is(.language-menu,.filter-menu){--glass-tint:linear-gradient(145deg,#f7f7edea,#e7ecdfdf)}
+.liquid-control:is(button,a):hover:not(:disabled){--glass-tint:linear-gradient(155deg,#fafbf36b,#f6f8ed40 50%,#edf1e568);box-shadow:inset 0 0 0 .65px #4a635229,0 4px 12px #354b3b19!important}
+.liquid-control:is(button,a):active:not(:disabled){--glass-tint:linear-gradient(155deg,#fafbf380,#f6f8ed55,#edf1e580)}
+#search .search-field.liquid-control{--glass-tint:linear-gradient(155deg,#fafbf359,#f6f8ed38 48%,#edf1e55c)}
+#search .search-field.liquid-control:focus-within{box-shadow:inset 0 0 0 1px #48634e65,0 4px 14px #354b3b1a!important}
+.desktop-nav a.active,#calendar .calendar-toggle button.active,.language-menu button[aria-checked=true]{background:#e5ebdece!important;color:#405746!important;box-shadow:none!important}
