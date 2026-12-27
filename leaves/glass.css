@@ -34,3 +34,17 @@
 #search .search-field.liquid-control{--glass-tint:linear-gradient(155deg,#fafbf359,#f6f8ed38 48%,#edf1e55c)}
 #search .search-field.liquid-control:focus-within{box-shadow:inset 0 0 0 1px #48634e65,0 4px 14px #354b3b1a!important}
 .desktop-nav a.active,#calendar .calendar-toggle button.active,.language-menu button[aria-checked=true]{background:#e5ebdece!important;color:#405746!important;box-shadow:none!important}
+
+/* v23: legible regular glass; retain optics while separating controls from the photograph. */
+.liquid-control{
+ --glass-tint:linear-gradient(155deg,rgba(250,252,244,.72),rgba(245,249,238,.47) 48%,rgba(239,245,233,.65));
+ box-shadow:inset 0 0 0 .8px #435d4840,inset 0 1px 2px #ffffffa0,0 3px 10px #304d3621!important;
+}
+.liquid-control.liquid-refracts{backdrop-filter:blur(4px) saturate(.93) var(--liquid-lens)!important;-webkit-backdrop-filter:blur(4px) saturate(.93) var(--liquid-lens)!important}
+.liquid-control:is(.language-menu,.filter-menu){--glass-tint:linear-gradient(145deg,#fafbf3f2,#e9eee4ed)}
+.liquid-control:is(button,a):hover:not(:disabled){--glass-tint:linear-gradient(155deg,#fafcf4e0,#eff5e9a6 50%,#f2f7eae0);box-shadow:inset 0 0 0 .8px #435d4855,0 4px 12px #304d3626!important}
+.liquid-control:is(button,a):active:not(:disabled){--glass-tint:linear-gradient(155deg,#fafcf4e8,#eff5e9bc,#f2f7eae8)}
+#search .search-field.liquid-control{--glass-tint:linear-gradient(155deg,#fafcf4bc,#f5f8ee88 48%,#f0f5e9b8)}
+.desktop-nav a.active,#calendar .calendar-toggle button.active,.language-menu button[aria-checked=true]{background:#dce7d7!important;color:#213d29!important}
+.reader-body .liquid-control:is(.dialog-toolbar button){--glass-tint:linear-gradient(155deg,#fcfcf6f0,#edf3e6d8);color:#243e2e}
+.liquid-control:focus-visible{outline:2px solid #48634e;outline-offset:3px}
