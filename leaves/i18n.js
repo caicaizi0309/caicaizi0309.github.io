@@ -180,10 +180,10 @@ export function localizeStatic(){
  const head=document.querySelector('.weekday-row');if(head)head.querySelectorAll('span').forEach((el,i)=>el.textContent=weekdays[i]);
 }
 const translationSets={};
-export async function loadTranslations(all=false){
+export async function loadTranslations(all=false,refresh=false){
  const languages=all?['en','es']:lang==='zh'?[]:[lang];
  const outcomes=await Promise.all(languages.map(async l=>{
-  try{const response=await fetch('../journal-data/translations-'+l+'.json?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error(String(response.status));const data=await response.json();translationSets[l]=data.entries||{};return true}catch(e){console.warn('Translation unavailable',l,e);return false}
+  try{const response=await fetch('../journal-data/translations-'+l+'.json?v=20',{cache:refresh?'reload':'default'});if(!response.ok)throw new Error(String(response.status));const data=await response.json();translationSets[l]=data.entries||{};return true}catch(e){console.warn('Translation unavailable',l,e);return false}
  }));
  return outcomes.every(Boolean);
 }

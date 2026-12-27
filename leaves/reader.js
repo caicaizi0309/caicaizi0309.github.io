@@ -1,4 +1,4 @@
-import {lang,t,msg,formatDate,linkLang,localizeStatic,loadTranslations,displayEntry} from './i18n.js?v=17';
+import {lang,t,msg,formatDate,linkLang,localizeStatic,loadTranslations,displayEntry} from './i18n.js?v=20';
 // Leaves v16: paragraph focus, continuous cover flow and frameless scan viewer.
 const $=(selector,root=document)=>root.querySelector(selector);
 const dataURL='../journal-data/index.json',imageBase='../journal-images/';
@@ -64,7 +64,7 @@ function openScan(card){
  sheet.replaceChildren();state.zoom=1;viewerDragUntil=0;
  const ready=scanOrigins.map((origin,i)=>{
   const p=document.createElement('img');p.alt=origin.alt;p.draggable=false;p.style.visibility='hidden';
-  const loaded=new Promise(resolve=>{p.onload=resolve;p.onerror=resolve});p.src=origin.src;sheet.append(p);
+  const loaded=new Promise(resolve=>{p.onload=resolve;p.onerror=resolve});p.src=origin.dataset.original||origin.src;sheet.append(p);
   return p.complete?Promise.resolve():loaded;
  });
  dialog.showModal();$('#closeScan').focus({preventScroll:true});setZoom(1);
@@ -96,7 +96,7 @@ function renderFlow(offset=0,dragging=false){
    if(j===n){card.classList.add('flow-end');card.textContent='To be continued…';}
    else{for(const [k,file] of state.pages[j].files.entries()){
     const button=document.createElement('button');button.type='button';button.className='flow-paper';button.setAttribute('aria-label',t('浏览原稿')+' '+(k+1));
-    const img=document.createElement('img');img.src=imageBase+file;img.alt=fmt(state.pages[j].date)+' · '+(k+1);img.draggable=false;button.append(img);card.append(button);
+    const img=document.createElement('img');img.dataset.original=imageBase+file;img.decoding='async';img.fetchPriority=j===i?'high':'low';img.onerror=()=>{img.onerror=null;img.src=img.dataset.original};img.src='../journal-previews/'+encodeURIComponent(file.replace(/\.[^.]+$/,'.webp'));img.alt=fmt(state.pages[j].date)+' · '+(k+1);img.draggable=false;button.append(img);card.append(button);
     button.onclick=e=>{if(Date.now()<suppressClick)return;if(j===state.index){e.stopPropagation();openScan(card)}};
    }card.onclick=()=>{if(Date.now()>=suppressClick&&j!==state.index)goPage(j-state.index)};}
    flowNodes.set(j,card);track.append(card);
@@ -263,9 +263,8 @@ async function load(){
  $('#backLink').href=linkLang('./'+(backParams.size?'?'+backParams.toString():'')+'#'+state.from);
  $('#backLink').querySelector('span').textContent=t(state.from==='calendar'?'返回日历':state.from==='search'?'返回搜索':'返回首页');
  try{
-  const response=await fetch(dataURL+'?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+  const [response]=await Promise.all([fetch(dataURL+'?v=20',{cache:'default'}),loadTranslations()]);if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();if(!Array.isArray(data.entries))throw new Error('数据格式不正确');
-  await loadTranslations();
   state.entries=data.entries.filter(e=>e.id&&e.date&&Array.isArray(e.pages)&&e.pages.length);
   state.corrections=readLocal();applyLocal();buildPages();
   if(!state.pages.length)throw new Error('尚未保存扫描页');

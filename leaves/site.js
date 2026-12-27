@@ -1,4 +1,4 @@
-import {lang,t,msg,formatDate,monthName,yearName,weekdays,linkLang,localizeStatic,loadTranslations,displayEntry,searchVariants} from './i18n.js?v=17';
+import {lang,t,msg,formatDate,monthName,yearName,weekdays,linkLang,localizeStatic,loadTranslations,displayEntry,searchVariants} from './i18n.js?v=20';
 // Leaves v6: browsing and calendar only. All journal authoring happens offline.
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
@@ -212,12 +212,12 @@ function bind(){
 async function load(notify=false){
  $('#status').textContent=t('正在读取日记…');
  try{
-  const response=await fetch(dataURL+'?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error(String(response.status));
+  const [response,complete]=await Promise.all([fetch(dataURL+'?v=20',{cache:notify?'reload':'default'}),loadTranslations(true,notify)]);if(!response.ok)throw new Error(String(response.status));
   const json=await response.json();if(!Array.isArray(json.entries))throw new Error('不支持的数据格式');
-  const complete=await loadTranslations(true);const note=document.querySelector('.search-language-note');note.hidden=complete;note.textContent=complete?'':t('搜索译文暂不可用');
+  const note=document.querySelector('.search-language-note');note.hidden=complete;note.textContent=complete?'':t('搜索译文暂不可用');
   state.entries=json.entries.filter(e=>e.id&&e.date&&Array.isArray(e.pages)&&e.pages.length);
   if(state.entries.length){const date=latest()[0].date;state.month=new Date(date+'T12:00:00');state.year=state.month.getFullYear()}
-  prepareYears();restoreSearch();renderHome();renderSearch();renderCalendar();nav();
+  prepareYears();restoreSearch();nav();
   if(!notify){const q=new URLSearchParams(location.search);const cal=q.get('cal');if(getView()==='calendar'&&/^\d{4}(-\d{2})?$/.test(cal||'')){const y=Number(cal.slice(0,4));state.year=y;if(cal.length===7){const m=Number(cal.slice(5,7))-1;if(m>=0&&m<12){state.month=new Date(y,m,1);switchCalendar('month')}else switchCalendar('year')}else switchCalendar('year')}
   if(getView()==='home'&&q.get('returnHome')==='1'){try{const v=JSON.parse(sessionStorage.getItem('leaves.home.return')||'{}');if(v.year!==undefined)$('#yearFilter').value=v.year;if(v.sort)$('#sortOrder').value=v.sort;renderHome();window.scrollTo({top:v.scroll||0,behavior:'instant'})}catch{}}
   if(q.has('cal')||q.has('returnHome')){q.delete('cal');q.delete('returnHome');history.replaceState(history.state,'',location.pathname+(q.size?'?'+q.toString():'')+location.hash)} }

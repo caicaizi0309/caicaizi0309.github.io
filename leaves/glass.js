@@ -1,5 +1,5 @@
 // Refract the live backdrop through a rounded convex rim. No external dependencies.
-const selector='.desktop-nav,.mobile-nav,#languageButton,.language-menu,.header-actions .refresh,.filter-trigger,.filter-menu,.search-filter,.search-field,.calendar-toggle,.calendar-arrow,.reader-back,.edit-entry,.edit-actions button,.correction-buttons button,.reader-pagination button,.dialog-toolbar button';
+const selector='.desktop-nav,#languageButton,.language-menu,.header-actions .refresh,.wallpaper-button,.filter-trigger,.filter-menu,.search-filter,.search-field,.calendar-toggle,.calendar-arrow,.reader-back,.edit-entry,.edit-actions button,.correction-buttons button,.dialog-toolbar button';
 const NS='http://www.w3.org/2000/svg';
 const supported=CSS.supports('backdrop-filter','url("#leaves-lens")')&&/(Chrome|Chromium|Edg)\//.test(navigator.userAgent)&&!/iPhone|iPad|iPod/.test(navigator.userAgent);
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.cssText='position:fixed;left:0;top:0;pointer-events:none;overflow:hidden';
@@ -40,5 +40,5 @@ function scan(){
   el.classList.add('liquid-control');controls.set(el,{});observer.observe(el);refresh(el)
  }
 }
-let pending=0;new MutationObserver(()=>{if(!pending)pending=requestAnimationFrame(()=>{pending=0;scan()})}).observe(document.body,{childList:true,subtree:true});
+let pending=0;new MutationObserver(records=>{if(!records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))return;if(!pending)pending=requestAnimationFrame(()=>{pending=0;scan()})}).observe(document.body,{childList:true,subtree:true});
 scan();
