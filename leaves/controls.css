@@ -76,3 +76,22 @@ html[data-wallpaper] .dialog-toolbar button{font-size:22px;line-height:1}
 
 html[data-wallpaper] .reader-body .save-local:hover:not(:disabled){background:#3c5843;color:#fff!important;border-color:#3c5843}
 @media(max-width:750px){html[data-wallpaper] .mobile-nav a:not(.active){background:transparent!important;box-shadow:none!important}}
+
+/* v25 — softer corners without returning to inflated glass bubbles. */
+html[data-wallpaper] :is(.filter-trigger,#languageButton,.reader-back,.edit-entry,.edit-actions button,.correction-buttons button,#calendar .calendar-arrow,.dialog-toolbar button){border-radius:13px}
+html[data-wallpaper] :is(.wallpaper-button,.header-actions .refresh){border-radius:12px}
+html[data-wallpaper] .language-menu{border-radius:16px;padding:6px}
+html[data-wallpaper] .language-menu button{border-radius:9px}
+html[data-wallpaper] #search .search-field{border-radius:28px;padding-inline:20px}
+html[data-wallpaper] #search .search-filter,html[data-wallpaper] #search .search-year-filter .filter-trigger{border-radius:19px}
+html[data-wallpaper] #search .clear-search{border-radius:50%}
+html[data-wallpaper] #calendar .calendar-toggle{border-radius:14px}
+html[data-wallpaper] #calendar .calendar-toggle button{border-radius:10px}
+html[data-wallpaper] .reader-pagination{border-radius:17px!important}
+html[data-wallpaper] .reader-pagination button{border-radius:12px!important}
+html[data-wallpaper] .dialog-toolbar .scan-zoom{border-radius:16px}
+@media(max-width:750px){
+ html[data-wallpaper] #search .search-field{border-radius:25px;padding-inline:15px}
+ html[data-wallpaper] .mobile-nav{border-radius:21px!important}
+ html[data-wallpaper] .mobile-nav a{border-radius:14px}
+}
