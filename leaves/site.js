@@ -1,4 +1,4 @@
-import {lang,t,msg,formatDate,monthName,yearName,weekdays,linkLang,localizeStatic,loadTranslations,displayEntry,searchVariants} from './i18n.js?v=20';
+import {lang,t,msg,formatDate,monthName,yearName,weekdays,linkLang,localizeStatic,loadTranslations,displayEntry,searchVariants} from './i18n.js?v=26';
 // Leaves v6: browsing and calendar only. All journal authoring happens offline.
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
@@ -212,7 +212,7 @@ function bind(){
 async function load(notify=false){
  $('#status').textContent=t('正在读取日记…');
  try{
-  const [response,complete]=await Promise.all([fetch(dataURL+'?v=20',{cache:notify?'reload':'default'}),loadTranslations(true,notify)]);if(!response.ok)throw new Error(String(response.status));
+  const [response,complete]=await Promise.all([fetch(dataURL+'?v=26',{cache:notify?'reload':'default'}),loadTranslations(true,notify)]);if(!response.ok)throw new Error(String(response.status));
   const json=await response.json();if(!Array.isArray(json.entries))throw new Error('不支持的数据格式');
   const note=document.querySelector('.search-language-note');note.hidden=complete;note.textContent=complete?'':t('搜索译文暂不可用');
   state.entries=json.entries.filter(e=>e.id&&e.date&&Array.isArray(e.pages)&&e.pages.length);

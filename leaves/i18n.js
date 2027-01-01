@@ -183,7 +183,7 @@ const translationSets={};
 export async function loadTranslations(all=false,refresh=false){
  const languages=all?['en','es']:lang==='zh'?[]:[lang];
  const outcomes=await Promise.all(languages.map(async l=>{
-  try{const response=await fetch('../journal-data/translations-'+l+'.json?v=20',{cache:refresh?'reload':'default'});if(!response.ok)throw new Error(String(response.status));const data=await response.json();translationSets[l]=data.entries||{};return true}catch(e){console.warn('Translation unavailable',l,e);return false}
+  try{const response=await fetch('../journal-data/translations-'+l+'.json?v=26',{cache:refresh?'reload':'default'});if(!response.ok)throw new Error(String(response.status));const data=await response.json();translationSets[l]=data.entries||{};return true}catch(e){console.warn('Translation unavailable',l,e);return false}
  }));
  return outcomes.every(Boolean);
 }
